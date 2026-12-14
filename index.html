@@ -446,6 +446,89 @@
             background: rgba(155,77,138,0.1);
             flex-shrink: 0;
         }
+
+        /* ═════════ Vzhled A – čistý: bílé karty, tenké linky, bez stínů a skla ═════════ */
+        :root {
+            --bg-gradient: #fdf7fb;
+            --bg-card: #ffffff;
+            --border: #eee2ec;
+            --border-soft: #f4eaf2;
+            --radius-xl: 12px; --radius-lg: 12px; --radius-md: 8px; --radius-sm: 6px;
+            --shadow-card: none; --shadow-btn: none;
+        }
+        body { background: #fdf7fb; }
+        body::before { display: none; }
+        .header, .nav { background: #fdf7fb; backdrop-filter: none; -webkit-backdrop-filter: none; }
+        .header { padding: 0.6rem 0; }
+        .main { padding-top: 1rem; }
+
+        h2.text-xl { font-size: 1.375rem; font-weight: 500; }
+
+        .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.125rem; box-shadow: none; backdrop-filter: none; transition: none; margin-bottom: 0.75rem; }
+        .card:active { transform: none; }
+        .card.flush { padding: 0; overflow: hidden; }
+        /* Nadpisy karet jako malé popisky sekcí */
+        .card > h3, .card > div > h3:first-child, .card h3.flex { font-family: 'DM Sans', sans-serif; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+        .card h3 .section-icon { display: none; }
+        .section-icon { background: transparent; width: auto; height: auto; }
+
+        .btn { padding: 0.5rem 0.9rem; border-radius: 8px; font-size: 0.875rem; min-height: 38px; letter-spacing: 0; gap: 0.375rem; transition: background 0.15s; }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary, .btn-primary:hover { box-shadow: none; }
+        .btn-secondary { background: #fff; border: 1px solid #e3cfe0; }
+        .btn-secondary:hover { background: #fbf4f9; }
+        .btn-danger { background: #fff; border: 1px solid #f1d0d0; color: #c05a5a; }
+        .btn-success { background: #fff; border: 1px solid #cfe5d6; color: #4a9b62; }
+        .btn-small { padding: 0.35rem 0.7rem; font-size: 0.8125rem; min-height: 34px; min-width: 34px; }
+        .btn[disabled] { opacity: 0.5; }
+        .icon-btn { background: none; border: none; padding: 0.4rem; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+        .icon-btn:active { background: #f6ecf4; }
+
+        .form-group { margin-bottom: 0.75rem; }
+        .form-label { text-transform: none; letter-spacing: 0; font-size: 0.75rem; margin-bottom: 0.3rem; color: var(--text-secondary); }
+        .form-input, .form-select, .form-textarea { padding: 0.55rem 0.75rem; background: #fff; border: 1px solid #eadde7; border-radius: 8px; min-height: 40px; }
+        .form-input:focus, .form-select:focus, .form-textarea:focus { box-shadow: 0 0 0 3px rgba(155,77,138,0.10); }
+        .form-textarea { min-height: 84px; }
+
+        .stat-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 0.8rem 0.9rem; box-shadow: none; backdrop-filter: none; }
+        .stat-card::after { display: none; }
+        .stat-card:hover { transform: none; box-shadow: none; }
+        .stat-icon-wrap { display: none; }
+        .stat-label { text-transform: none; letter-spacing: 0; font-size: 0.75rem; }
+        .stat-value { font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 1.125rem; margin-top: 0.125rem; }
+        .grid-4 { gap: 0.5rem; }
+
+        .list-item { box-shadow: none; border-radius: 10px; background: #fff; }
+
+        /* Řádkové seznamy */
+        .list-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-soft); cursor: pointer; background: #fff; }
+        .list-row:last-child { border-bottom: none; }
+        .list-row:active { background: #fcf7fb; }
+        .tag { display: inline-block; font-size: 0.6875rem; font-weight: 500; padding: 0.05rem 0.45rem; border-radius: 1rem; background: #f6ecf4; color: var(--accent); vertical-align: 1px; }
+
+        .order-card { border: none; border-bottom: 1px solid var(--border-soft); border-radius: 0; box-shadow: none; margin: 0; padding: 0.8rem 1rem; background: #fff; }
+        .order-card:last-child { border-bottom: none; }
+        .order-card:active, .order-card:hover { border-color: var(--border-soft); background: #fff; }
+        .order-details { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border-soft); }
+        .order-details h5 { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent); }
+
+        .summary-section { background: #fcf7fb; border: 1px solid var(--border); border-radius: 10px; }
+        .summary-row { font-size: 0.875rem; margin-bottom: 0.4rem; }
+        .summary-total { font-family: 'DM Sans', sans-serif; font-size: 1rem; }
+
+        .sub-tabs { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 0; flex-wrap: nowrap; margin-bottom: 0.75rem; }
+        .sub-tab { flex: 1; border: none; background: transparent; border-radius: 8px; padding: 0.45rem 0.5rem; }
+        .sub-tab.active { box-shadow: none; }
+
+        .modal { box-shadow: 0 20px 50px rgba(42,31,40,0.18); border-radius: 14px; }
+        .modal-overlay { backdrop-filter: none; }
+        .toast { border-radius: 10px; box-shadow: none; padding: 0.65rem 1.1rem; font-size: 0.875rem; bottom: 1.5rem; max-width: calc(100vw - 2rem); white-space: normal; text-align: center; }
+        .fade-in { animation: fadeIn 0.2s ease-out; }
+        @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+        .empty-state { padding: 2rem 1rem; }
+        /* Sekce ve formuláři zakázky */
+        .card .border-t > .flex > h4, .card .border-t > h4 { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+        .card .border-t > .flex > h4 svg, .card .border-t > h4 svg { display: none; }
     </style>
 </head>
 <body>
@@ -593,6 +676,9 @@
             if (!n) return null;
             return (customers || []).find(c => normalizeText(c.name) === n) || null;
         };
+
+        // Obsah se posouvá v <main>, ne v okně
+        const scrollMainTop = () => document.querySelector('.main')?.scrollTo({ top: 0, behavior: 'smooth' });
 
         // ── Uložení / sdílení souboru (funguje i v appce přidané na plochu iPhonu) ──
         const saveFile = async (blob, filename) => {
@@ -2189,7 +2275,7 @@
                 }
                 setEditingId(item.id);
                 setShowForm(true);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                scrollMainTop();
             };
 
             const handleDelete = (id, type) => {
@@ -2243,10 +2329,10 @@
                             Sklad
                         </h2>
                         <button
-                            onClick={() => setShowForm(!showForm)}
-                            className="btn btn-primary btn-small"
+                            onClick={() => { if (showForm) { resetForm(); } else { resetForm(); setShowForm(true); } }}
+                            className={`btn btn-small ${showForm ? 'btn-secondary' : 'btn-primary'}`}
                         >
-                            {showForm ? <Icon name='close' size={18}/> : <Icon name='plus' size={18}/>}
+                            {showForm ? <><Icon name='close' size={16}/> Zavřít</> : <><Icon name='plus' size={16}/> Přidat</>}
                         </button>
                     </div>
 
@@ -2386,251 +2472,66 @@
                         </div>
                     )}
 
-                    {/* Items Grid - Fabrics */}
-                    {inventoryTab === 'fabrics' && (
-                        <>
-                            {fabrics.length === 0 ? (
+                    {/* Seznam položek (řádky) */}
+                    {(() => {
+                        const cfg = {
+                            fabrics:     { items: fabrics || [],     type: 'fabric',     unit: () => 'm²',           price: f => f.pricePerM2, low: 3,  sub: f => [f.type, f.color], empty: 'Zatím žádné látky na skladě' },
+                            decorations: { items: decorations || [], type: 'decoration', unit: d => d.unit || 'ks',  price: d => d.price,      low: 5,  sub: d => [d.color],         empty: 'Zatím žádné zdobení na skladě' },
+                            basics:      { items: basics || [],      type: 'basic',      unit: b => b.unit || 'ks',  price: b => b.price,      low: 10, sub: b => [b.color],         empty: 'Zatím žádné Basic na skladě' },
+                        }[inventoryTab];
+                        const q = normalizeText(globalSearch);
+                        const items = cfg.items
+                            .filter(it => !q || normalizeText(it.name).includes(q) || normalizeText(it.type).includes(q) || normalizeText(it.color).includes(q))
+                            .sort((a, b) => (a.name || '').localeCompare(b.name || '', 'cs'));
+                        if (cfg.items.length === 0) {
+                            return (
                                 <div className="card">
                                     <div className="empty-state">
-                                        <div style={{width:'3.5rem',height:'3.5rem',borderRadius:'1rem',background:'rgba(155,77,138,0.08)',display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 1rem'}}><Icon name="package" size={28} color="var(--text-muted)"/></div>
-                                        <p>Zatím nemáte žádné látky na skladě</p>
-                                        <p className="text-xs mt-2">Klikněte na + pro přidání</p>
+                                        <Icon name="package" size={26} color="var(--text-muted)"/>
+                                        <p className="mt-2">{cfg.empty}</p>
+                                        <button onClick={() => { resetForm(); setShowForm(true); }} className="btn btn-secondary btn-small mt-4"><Icon name="plus" size={14}/> Přidat první</button>
                                     </div>
                                 </div>
-                            ) : (
-                                <div className="grid grid-2">
-                                    {fabrics.filter(fabric => !globalSearch || fabric.name.toLowerCase().includes(globalSearch.toLowerCase()) || (fabric.type||'').toLowerCase().includes(globalSearch.toLowerCase()) || (fabric.color||'').toLowerCase().includes(globalSearch.toLowerCase())).map(fabric => {
-                                        const isUsed = isItemUsedInOrders(fabric.id, 'fabric');
+                            );
+                        }
+                        const totalValue = cfg.items.reduce((s, it) => s + (parseFloat(it.quantity) || 0) * (parseFloat(cfg.price(it)) || 0), 0);
+                        return (
+                            <>
+                                <div className="card flush">
+                                    {items.map(it => {
+                                        const isUsed = isItemUsedInOrders(it.id, cfg.type);
+                                        const low = it.quantity < cfg.low;
+                                        const sub = cfg.sub(it).filter(Boolean).join(' · ');
                                         return (
-                                        <div key={fabric.id} className="fabric-card" style={{opacity: isUsed ? 0.7 : 1, position: 'relative'}}>
-                                            {isUsed && (
-                                                <div style={{
-                                                    position: 'absolute',
-                                                    top: '8px',
-                                                    right: '8px',
-                                                    background: '#ef4444',
-                                                    color: 'white',
-                                                    padding: '4px 8px',
-                                                    borderRadius: '6px',
-                                                    fontSize: '0.7rem',
-                                                    fontWeight: '600',
-                                                    zIndex: 10,
-                                                    boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
-                                                }}>
-                                                    Použito
+                                            <div key={it.id} className="list-row" onClick={() => handleEdit(it, cfg.type)}>
+                                                {it.image ? (
+                                                    <img src={it.image} alt="" style={{width:'2.5rem', height:'2.5rem', borderRadius:'8px', objectFit:'cover', flexShrink:0}} />
+                                                ) : null}
+                                                <div style={{flex:1, minWidth:0}}>
+                                                    <p style={{fontWeight:500, fontSize:'0.9375rem', margin:0}} className="truncate">
+                                                        {it.name}{sub && <span className="text-gray" style={{fontWeight:400}}> · {sub}</span>}
+                                                    </p>
+                                                    <p className="text-xs text-gray" style={{margin:0}}>
+                                                        {formatCurrency(cfg.price(it) || 0)}/{cfg.unit(it)} · hodnota {formatCurrency((it.quantity || 0) * (cfg.price(it) || 0))}
+                                                        {isUsed && <span className="tag" style={{marginLeft:'0.4rem'}}>v zakázce</span>}
+                                                    </p>
                                                 </div>
-                                            )}
-                                            {fabric.image && (
-                                                <div className="fabric-image">
-                                                    <img src={fabric.image} alt={fabric.name} />
-                                                </div>
-                                            )}
-                                            <div className="fabric-content">
-                                                <h3 className="fabric-name">{fabric.name}</h3>
-                                                <div className="space-y-1">
-                                                    <div className="fabric-info">
-                                                        <span>Typ:</span>
-                                                        <span className="font-medium">{fabric.type}</span>
-                                                    </div>
-                                                    <div className="fabric-info">
-                                                        <span>Množství:</span>
-                                                        <span className="font-medium">{fabric.quantity} m²</span>
-                                                    </div>
-                                                    <div className="fabric-info">
-                                                        <span>Cena/m²:</span>
-                                                        <span className="font-medium">{formatCurrency(fabric.pricePerM2)}</span>
-                                                    </div>
-                                                    {fabric.color && (
-                                                        <div className="fabric-info">
-                                                            <span>Barva:</span>
-                                                            <span className="font-medium">{fabric.color}</span>
-                                                        </div>
-                                                    )}
-                                                    <div className="fabric-info border-t pt-1 font-semibold">
-                                                        <span>Hodnota:</span>
-                                                        <span>{formatCurrency(fabric.quantity * fabric.pricePerM2)}</span>
-                                                    </div>
-                                                </div>
-                                                <div className="fabric-actions">
-                                                    <button
-                                                        onClick={() => handleEdit(fabric, 'fabric')}
-                                                        className="btn btn-secondary flex-1 btn-small"
-                                                    ><Icon name="edit" size={15}/>
-                                                    </button>
-                                                    <button
-                                                        onClick={() => handleDelete(fabric.id, 'fabric')}
-                                                        className="btn btn-danger flex-1 btn-small"
-                                                        disabled={isUsed}
-                                                        style={{opacity: isUsed ? 0.5 : 1}}
-                                                    ><Icon name="trash" size={15}/></button>
-                                                </div>
+                                                <span style={{fontWeight:600, whiteSpace:'nowrap', color: low ? 'var(--amber)' : 'var(--text-primary)'}}>{it.quantity} {cfg.unit(it)}</span>
+                                                <button
+                                                    onClick={(e) => { e.stopPropagation(); if (isUsed) { showToast('Položka je použitá v aktivní zakázce'); return; } handleDelete(it.id, cfg.type); }}
+                                                    className="icon-btn"
+                                                    aria-label="Smazat"
+                                                    style={{opacity: isUsed ? 0.35 : 1}}
+                                                ><Icon name="trash" size={16} color="var(--danger)"/></button>
                                             </div>
-                                        </div>
-                                    )})}
+                                        );
+                                    })}
+                                    {items.length === 0 && <p className="text-sm text-gray" style={{padding:'1rem'}}>Nic nenalezeno</p>}
                                 </div>
-                            )}
-                        </>
-                    )}
-
-                    {/* Items Grid - Decorations */}
-                    {inventoryTab === 'decorations' && (
-                        <>
-                            {(!decorations || decorations.length === 0) ? (
-                                <div className="card">
-                                    <div className="empty-state">
-                                        <div style={{width:'3.5rem',height:'3.5rem',borderRadius:'1rem',background:'rgba(155,77,138,0.08)',display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 1rem'}}><Icon name="sparkle" size={28} color="var(--text-muted)"/></div>
-                                        <p>Zatím nemáte žádné zdobení na skladě</p>
-                                        <p className="text-xs mt-2">Klikněte na + pro přidání</p>
-                                    </div>
-                                </div>
-                            ) : (
-                                <div className="grid grid-2">
-                                    {(decorations||[]).filter(decoration => !globalSearch || decoration.name.toLowerCase().includes(globalSearch.toLowerCase()) || (decoration.color||'').toLowerCase().includes(globalSearch.toLowerCase())).map(decoration => {
-                                        const isUsed = isItemUsedInOrders(decoration.id, 'decoration');
-                                        return (
-                                        <div key={decoration.id} className="fabric-card" style={{opacity: isUsed ? 0.7 : 1, position: 'relative'}}>
-                                            {isUsed && (
-                                                <div style={{
-                                                    position: 'absolute',
-                                                    top: '8px',
-                                                    right: '8px',
-                                                    background: '#ef4444',
-                                                    color: 'white',
-                                                    padding: '4px 8px',
-                                                    borderRadius: '6px',
-                                                    fontSize: '0.7rem',
-                                                    fontWeight: '600',
-                                                    zIndex: 10,
-                                                    boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
-                                                }}>
-                                                    Použito
-                                                </div>
-                                            )}
-                                            {decoration.image && (
-                                                <div className="fabric-image">
-                                                    <img src={decoration.image} alt={decoration.name} />
-                                                </div>
-                                            )}
-                                            <div className="fabric-content">
-                                                <h3 className="fabric-name">{decoration.name}</h3>
-                                                <div className="space-y-1">
-                                                    <div className="fabric-info">
-                                                        <span>Množství:</span>
-                                                        <span className="font-medium">{decoration.quantity} {decoration.unit}</span>
-                                                    </div>
-                                                    <div className="fabric-info">
-                                                        <span>Cena/{decoration.unit}:</span>
-                                                        <span className="font-medium">{formatCurrency(decoration.price)}</span>
-                                                    </div>
-                                                    {decoration.color && (
-                                                        <div className="fabric-info">
-                                                            <span>Barva:</span>
-                                                            <span className="font-medium">{decoration.color}</span>
-                                                        </div>
-                                                    )}
-                                                    <div className="fabric-info border-t pt-1 font-semibold">
-                                                        <span>Hodnota:</span>
-                                                        <span>{formatCurrency(decoration.quantity * decoration.price)}</span>
-                                                    </div>
-                                                </div>
-                                                <div className="fabric-actions">
-                                                    <button
-                                                        onClick={() => handleEdit(decoration, 'decoration')}
-                                                        className="btn btn-secondary flex-1 btn-small"><Icon name="edit" size={15}/></button>
-                                                    <button
-                                                        onClick={() => handleDelete(decoration.id, 'decoration')}
-                                                        className="btn btn-danger flex-1 btn-small"
-                                                        disabled={isUsed}
-                                                        style={{opacity: isUsed ? 0.5 : 1}}
-                                                    ><Icon name="trash" size={15}/></button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    )})}
-                                </div>
-                            )}
-                        </>
-                    )}
-
-                    {/* Items Grid - Basics */}
-                    {inventoryTab === 'basics' && (
-                        <>
-                            {(!basics || basics.length === 0) ? (
-                                <div className="card">
-                                    <div className="empty-state">
-                                        <div style={{width:'3.5rem',height:'3.5rem',borderRadius:'1rem',background:'rgba(155,77,138,0.08)',display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 1rem'}}><Icon name="package" size={28} color="var(--text-muted)"/></div>
-                                        <p>Zatím nemáte žádné Basic na skladě</p>
-                                        <p className="text-xs mt-2">Klikněte na + pro přidání</p>
-                                    </div>
-                                </div>
-                            ) : (
-                                <div className="grid grid-2">
-                                    {(basics||[]).filter(basic => !globalSearch || basic.name.toLowerCase().includes(globalSearch.toLowerCase()) || (basic.color||'').toLowerCase().includes(globalSearch.toLowerCase())).map(basic => {
-                                        const isUsed = isItemUsedInOrders(basic.id, 'basic');
-                                        return (
-                                        <div key={basic.id} className="fabric-card" style={{opacity: isUsed ? 0.7 : 1, position: 'relative'}}>
-                                            {isUsed && (
-                                                <div style={{
-                                                    position: 'absolute',
-                                                    top: '8px',
-                                                    right: '8px',
-                                                    background: '#ef4444',
-                                                    color: 'white',
-                                                    padding: '4px 8px',
-                                                    borderRadius: '6px',
-                                                    fontSize: '0.7rem',
-                                                    fontWeight: '600',
-                                                    zIndex: 10,
-                                                    boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
-                                                }}>
-                                                    Použito
-                                                </div>
-                                            )}
-                                            {basic.image && (
-                                                <div className="fabric-image">
-                                                    <img src={basic.image} alt={basic.name} />
-                                                </div>
-                                            )}
-                                            <div className="fabric-content">
-                                                <h3 className="fabric-name">{basic.name}</h3>
-                                                <div className="space-y-1">
-                                                    <div className="fabric-info">
-                                                        <span>Množství:</span>
-                                                        <span className="font-medium">{basic.quantity} {basic.unit}</span>
-                                                    </div>
-                                                    <div className="fabric-info">
-                                                        <span>Cena/{basic.unit}:</span>
-                                                        <span className="font-medium">{formatCurrency(basic.price)}</span>
-                                                    </div>
-                                                    {basic.color && (
-                                                        <div className="fabric-info">
-                                                            <span>Barva:</span>
-                                                            <span className="font-medium">{basic.color}</span>
-                                                        </div>
-                                                    )}
-                                                    <div className="fabric-info border-t pt-1 font-semibold">
-                                                        <span>Hodnota:</span>
-                                                        <span>{formatCurrency(basic.quantity * basic.price)}</span>
-                                                    </div>
-                                                </div>
-                                                <div className="fabric-actions">
-                                                    <button
-                                                        onClick={() => handleEdit(basic, 'basic')}
-                                                        className="btn btn-secondary flex-1 btn-small"><Icon name="edit" size={15}/></button>
-                                                    <button
-                                                        onClick={() => handleDelete(basic.id, 'basic')}
-                                                        className="btn btn-danger flex-1 btn-small"
-                                                        disabled={isUsed}
-                                                        style={{opacity: isUsed ? 0.5 : 1}}
-                                                    ><Icon name="trash" size={15}/></button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    )})}
-                                </div>
-                            )}
-                        </>
-                    )}
+                                <p className="text-xs text-gray" style={{textAlign:'center'}}>Celková hodnota: {formatCurrency(totalValue)} · klepnutím na řádek upravíte</p>
+                            </>
+                        );
+                    })()}
                 </div>
             );
         };
@@ -2744,7 +2645,7 @@
                 setDraftId(Date.now().toString());
                 setSaveStatus('saved');
                 setShowForm(true);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                scrollMainTop();
             };
 
             // Proklik z přehledu / upozornění / hledání → rozbalit danou zakázku
@@ -2806,7 +2707,7 @@
                 setDraftId(null);
                 setSaveStatus('saved');
                 setShowForm(true);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                scrollMainTop();
             };
 
             const resetForm = () => {
@@ -2903,9 +2804,9 @@
                         </h2>
                         <button
                             onClick={() => showForm ? resetForm() : openNewForm()}
-                            className="btn btn-primary btn-small"
+                            className={`btn btn-small ${showForm ? 'btn-secondary' : 'btn-primary'}`}
                         >
-                            {showForm ? <Icon name='close' size={18}/> : <Icon name='plus' size={18}/>}
+                            {showForm ? <><Icon name='close' size={16}/> Zavřít</> : <><Icon name='plus' size={16}/> Nová</>}
                         </button>
                     </div>
 
@@ -3172,7 +3073,7 @@
                                     {/* Extras */}
                                     <div className="border-t pt-3">
                                         <div className="flex items-center justify-between mb-2">
-                                            <h4 className="font-semibold text-sm">🔧 Vícepráce</h4>
+                                            <h4 className="font-semibold text-sm">Vícepráce</h4>
                                             <button
                                                 type="button"
                                                 onClick={addExtra}
@@ -3231,7 +3132,7 @@
                                     {/* Color Picker */}
                                     <div className="border-t pt-3">
                                         <div className="form-group">
-                                            <label className="form-label">🎨 Barva zakázky</label>
+                                            <label className="form-label">Barva zakázky</label>
                                             <div style={{display: 'flex', gap: '0.5rem', flexWrap: 'wrap'}}>
                                                 {orderColors.map(color => (
                                                     <button
@@ -3259,7 +3160,7 @@
                                     {/* Images */}
                                     <div className="border-t pt-3">
                                         <div className="form-group">
-                                            <label className="form-label">📷 Fotografie (max 6, 2MB)</label>
+                                            <label className="form-label">Fotografie (max 6, 2MB)</label>
                                             <input
                                                 type="file"
                                                 multiple
@@ -3300,7 +3201,7 @@
 
                                 {/* Cost Summary */}
                                 <div className="summary-section">
-                                    <h4 className="font-semibold mb-2">💵 Kalkulace</h4>
+                                    <h4 className="font-semibold mb-2">Kalkulace</h4>
                                     <div className="summary-row">
                                         <span>Látky:</span>
                                         <span>{formatCurrency(costs.fabricsCost)}</span>
@@ -3372,10 +3273,7 @@
                     {/* Search je v horní liště (globalSearch) */}
 
                     {/* Active Orders List */}
-                    <div className="card">
-                        <h3 className="font-semibold mb-3">
-                            <span style={{display:"flex",alignItems:"center",gap:"0.5rem"}}><Icon name="orders" size={16} color="var(--accent)"/> Aktivní zakázky</span>
-                        </h3>
+                    <div>
                         {(() => {
                             const active = orders.filter(o => o.status === 'active');
                             const q = normalizeText(searchTerm);
@@ -3393,14 +3291,14 @@
                             return (
                                 <>
                                     {active.length > 0 && (
-                                        <div style={{display:'flex', gap:'0.4rem', overflowX:'auto', paddingBottom:'0.5rem', marginBottom:'0.5rem'}}>
+                                        <div style={{display:'flex', gap:'0.4rem', overflowX:'auto', paddingBottom:'0.25rem', marginBottom:'0.6rem'}}>
                                             {[{ id: 'all', label: 'Vše', color: 'var(--accent)' }, ...ORDER_STAGES].map(st => {
                                                 const count = st.id === 'all' ? active.length : active.filter(o => (o.stage || 'prijato') === st.id).length;
                                                 if (st.id !== 'all' && count === 0) return null;
                                                 const on = stageFilter === st.id;
                                                 return (
                                                     <button key={st.id} type="button" onClick={() => setStageFilter(st.id)}
-                                                        style={{flexShrink:0, border:`1px solid ${on ? st.color : 'var(--border)'}`, background: on ? st.color : 'rgba(255,255,255,0.7)', color: on ? '#fff' : 'var(--text-secondary)', borderRadius:'2rem', padding:'0.3rem 0.75rem', fontSize:'0.75rem', fontWeight:500, cursor:'pointer', whiteSpace:'nowrap'}}>
+                                                        style={{flexShrink:0, border:`1px solid ${on ? 'var(--accent)' : '#e3cfe0'}`, background: on ? 'var(--accent)' : '#fff', color: on ? '#fff' : 'var(--text-secondary)', borderRadius:'2rem', padding:'0.25rem 0.7rem', fontSize:'0.75rem', fontWeight:500, cursor:'pointer', whiteSpace:'nowrap'}}>
                                                         {st.label} {count}
                                                     </button>
                                                 );
@@ -3408,13 +3306,15 @@
                                         </div>
                                     )}
                                     {filteredOrders.length === 0 ? (
-                                        <div className="empty-state">
-                                            <p className="text-sm">
-                                                {searchTerm || stageFilter !== 'all' ? 'Žádné zakázky nevyhovují filtru' : 'Žádné aktivní zakázky'}
-                                            </p>
+                                        <div className="card">
+                                            <div className="empty-state">
+                                                <p className="text-sm">
+                                                    {searchTerm || stageFilter !== 'all' ? 'Žádné zakázky nevyhovují filtru' : 'Žádné aktivní zakázky'}
+                                                </p>
+                                            </div>
                                         </div>
                                     ) : (
-                                        <div className="space-y-2">
+                                        <div className="card flush">
                                             {filteredOrders.map(order => (
                                                 <OrderCard 
                                                     key={order.id} 
@@ -3567,20 +3467,19 @@
             return (
                 <div 
                     id={'order-' + order.id}
-                    className="order-card" 
-                    style={{
-                        borderLeft: `5px solid ${order.color || '#9b4d8a'}`,
-                        background: `linear-gradient(to right, ${order.color || '#9b4d8a'}08 0%, transparent 100%)`
-                    }}
+                    className="order-card"
                 >
                     <div className="order-header" onClick={onToggle}>
                         <div className="flex-1 min-w-0">
-                            <h4 className="font-bold text-base truncate">{order.customer || 'Bez jména'}</h4>
-                            <p className="text-sm text-gray mt-1">
+                            <h4 className="truncate" style={{fontWeight:600, fontSize:'0.9375rem', display:'flex', alignItems:'center', gap:'0.4rem'}}>
+                                <span style={{width:'0.5rem', height:'0.5rem', borderRadius:'50%', background: order.color || 'var(--accent)', flexShrink:0}}/>
+                                {order.customer || 'Bez jména'}
+                            </h4>
+                            <p className="text-sm text-gray">
                                 {order.name}
                             </p>
-                            <div style={{display:'flex', flexWrap:'wrap', alignItems:'center', gap:'0.35rem', marginTop:'0.35rem'}}>
-                                <span style={{fontSize:'0.68rem', fontWeight:600, color:'#fff', background: stage.color, borderRadius:'1rem', padding:'0.1rem 0.5rem'}}>{stage.label}</span>
+                            <div style={{display:'flex', flexWrap:'wrap', alignItems:'center', gap:'0.4rem', marginTop:'0.3rem'}}>
+                                <span style={{fontSize:'0.6875rem', fontWeight:500, color: stage.color, background: stage.color + '1a', borderRadius:'1rem', padding:'0.05rem 0.5rem'}}>{stage.label}</span>
                                 {order.deadline ? (
                                     <span style={{fontSize:'0.72rem', fontWeight:500, color: deadlineColor(deadlineDays), display:'flex', alignItems:'center', gap:'0.2rem'}}>
                                         <Icon name="calendar" size={12} color={deadlineColor(deadlineDays)}/> {formatDate(order.deadline)} ({formatDays(deadlineDays)})
@@ -3597,9 +3496,9 @@
                         </div>
                         <div className="flex items-center gap-3">
                             <div className="text-right">
-                                <p className="font-bold text-sm">{formatCurrency(total)}</p>
+                                <p style={{fontWeight:600, fontSize:'0.875rem', whiteSpace:'nowrap'}}>{formatCurrency(total)}</p>
                             </div>
-                            <Icon name="chevronDown" size={18} color="var(--text-muted)" />
+                            <span style={{display:'inline-flex', transform: expanded ? 'rotate(180deg)' : 'none', transition:'transform 0.2s'}}><Icon name="chevronDown" size={18} color="var(--text-muted)" /></span>
                         </div>
                     </div>
 
@@ -3613,7 +3512,7 @@
                                         const on = stage.id === st.id;
                                         return (
                                             <button key={st.id} type="button" onClick={() => setStage(st.id)}
-                                                style={{border:`1px solid ${on ? st.color : 'var(--border)'}`, background: on ? st.color : 'transparent', color: on ? '#fff' : 'var(--text-secondary)', borderRadius:'2rem', padding:'0.25rem 0.65rem', fontSize:'0.72rem', fontWeight:500, cursor:'pointer'}}>
+                                                style={{border:`1px solid ${on ? st.color : '#e3cfe0'}`, background: on ? st.color : '#fff', color: on ? '#fff' : 'var(--text-secondary)', borderRadius:'2rem', padding:'0.2rem 0.6rem', fontSize:'0.72rem', fontWeight:500, cursor:'pointer'}}>
                                                 {st.label}
                                             </button>
                                         );
@@ -3695,7 +3594,7 @@
                             {/* Extras */}
                             {order.extras && order.extras.length > 0 && (
                                 <div>
-                                    <h5 className="font-medium text-sm mb-1">🔧 Vícepráce</h5>
+                                    <h5 className="font-medium text-sm mb-1">Vícepráce</h5>
                                     {order.extras.map((e, i) => (
                                         <div key={i} className="flex justify-between text-xs text-gray mb-1">
                                             <span>{e.name}</span>
@@ -3708,7 +3607,7 @@
                             {/* Images */}
                             {order.images && order.images.length > 0 && (
                                 <div>
-                                    <h5 className="font-medium text-sm mb-1">📷 Fotografie</h5>
+                                    <h5 className="font-medium text-sm mb-1">Fotografie</h5>
                                     <div className="image-grid">
                                         {order.images.map((img, i) => (
                                             <img 
@@ -4440,28 +4339,23 @@
                 <div className="fade-in space-y-4">
                     <div className="flex items-center justify-between">
                         <h2 className="text-xl heading-font font-semibold">Zákaznice</h2>
-                        <button onClick={startNew} className="btn btn-primary btn-small"><Icon name="plus" size={18}/></button>
+                        <button onClick={startNew} className="btn btn-primary btn-small"><Icon name="plus" size={16}/> Nová</button>
                     </div>
 
-                    <div className="card">
-                        <h3 className="font-semibold mb-2 flex items-center gap-2">
-                            <span className="section-icon"><Icon name="file" size={14} color="var(--accent)" /></span>
-                            <span>Míry z Excelu</span>
-                        </h3>
-                        <p className="text-xs text-gray mb-3">Pošlete zákaznici šablonu, ona ji vyplní a vrátí. Pak ji tady nahrajete a míry se uloží do kartotéky. Funguje i vaše vlastní tabulka (v prvním řádku „Jméno“, „Prsa“, „Pas“, „Boky“…).</p>
+                    <div>
                         <div className="grid grid-2" style={{gap:'0.5rem'}}>
-                            <button onClick={() => downloadTemplate(null)} disabled={busy} className="btn btn-secondary btn-small"><Icon name="download" size={15}/> Šablona</button>
-                            <button onClick={() => fileRef.current?.click()} disabled={busy} className="btn btn-primary btn-small"><Icon name="upload" size={15}/> Import</button>
+                            <button onClick={() => downloadTemplate(null)} disabled={busy} className="btn btn-secondary btn-small"><Icon name="download" size={15}/> Šablona měr</button>
+                            <button onClick={() => fileRef.current?.click()} disabled={busy} className="btn btn-secondary btn-small"><Icon name="upload" size={15}/> Import z Excelu</button>
                         </div>
                         <input ref={fileRef} type="file" accept=".xlsx,.xls,.csv,.ods" onChange={handleImport} style={{display:'none'}} />
-                        {busy && <p className="text-xs text-gray mt-2">Pracuji…</p>}
+                        <p className="text-xs text-gray mt-2">{busy ? 'Pracuji…' : 'Šablonu pošlete zákaznici, vyplněnou nahrajte přes Import.'}</p>
                     </div>
 
-                    <div className="card">
-                        <div style={{position:'relative', marginBottom:'0.75rem'}}>
-                            <span style={{position:'absolute', left:'0.75rem', top:'50%', transform:'translateY(-50%)', display:'flex'}}><Icon name="search" size={15} color="var(--text-muted)"/></span>
-                            <input className="form-input" style={{paddingLeft:'2.25rem'}} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Hledat zákaznici…" />
-                        </div>
+                    <div style={{position:'relative'}}>
+                        <span style={{position:'absolute', left:'0.75rem', top:'50%', transform:'translateY(-50%)', display:'flex'}}><Icon name="search" size={15} color="var(--text-muted)"/></span>
+                        <input className="form-input" style={{paddingLeft:'2.25rem'}} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Hledat zákaznici…" />
+                    </div>
+                    <div className={customers.length === 0 || list.length === 0 ? 'card' : 'card flush'}>
 
                         {customers.length === 0 ? (
                             <div className="empty-state">
@@ -4480,11 +4374,11 @@
                                     const cOrders = ordersOf(c).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
                                     const mCount = Object.keys(c.measurements || {}).length;
                                     return (
-                                        <div key={c.id} id={'customer-' + c.id} className="order-card" style={{borderLeft:'5px solid var(--accent-light)'}}>
+                                        <div key={c.id} id={'customer-' + c.id} className="order-card">
                                             <div className="order-header" onClick={() => setExpandedId(open ? null : c.id)}>
                                                 <div className="flex-1 min-w-0">
-                                                    <h4 className="font-bold text-base truncate">{c.name}</h4>
-                                                    <p className="text-xs text-gray mt-1">
+                                                    <h4 className="truncate" style={{fontWeight:600, fontSize:'0.9375rem'}}>{c.name}</h4>
+                                                    <p className="text-xs text-gray">
                                                         {mCount ? `${mCount} měr${c.measuredAt ? ' · ' + formatDate(c.measuredAt) : ''}` : 'bez měr'}
                                                         {cOrders.length ? ` · ${cOrders.length} ${cOrders.length === 1 ? 'zakázka' : cOrders.length < 5 ? 'zakázky' : 'zakázek'}` : ''}
                                                     </p>
@@ -4559,10 +4453,10 @@
                                 })}
                             </div>
                         )}
-                        {customers.length > 0 && orders.some(o => o.customer && !findCustomer(customers, o.customer)) && (
-                            <button onClick={importFromOrders} className="btn btn-secondary btn-small w-full mt-3">Doplnit chybějící zákaznice ze zakázek</button>
-                        )}
                     </div>
+                    {customers.length > 0 && orders.some(o => o.customer && !findCustomer(customers, o.customer)) && (
+                        <button onClick={importFromOrders} className="btn btn-secondary btn-small w-full">Doplnit chybějící zákaznice ze zakázek</button>
+                    )}
                 </div>
             );
         };
@@ -4600,7 +4494,7 @@
                             </div>
                         </div>
                     ) : (
-                        <div className="space-y-3">
+                        <div className="card flush">
                             {filteredOrders.map(order => (
                                 <HistoryOrderCard 
                                     key={order.id}
@@ -4633,85 +4527,30 @@
             };
 
             return (
-                <div 
-                    className="card" 
-                    style={{
-                        borderLeft: `5px solid ${order.color || '#9b4d8a'}`,
-                        background: `linear-gradient(to right, ${order.color || '#9b4d8a'}08 0%, transparent 100%)`
-                    }}
-                >
-                    <div 
-                        className="flex items-start justify-between gap-3 cursor-pointer"
-                        onClick={() => setExpanded(!expanded)}
-                    >
-                        <div className="flex items-center gap-2 flex-1 min-w-0">
-                            <div className="text-xl">
-                                {order.status === 'active' ? <Icon name='history' size={18} color='var(--amber)'/> : <Icon name='checkCircle' size={18} color='#4a9b62'/>}
-                            </div>
-                            <div className="min-w-0 flex-1">
-                                <h3 className="font-bold text-base">{order.customer || 'Bez jména'}</h3>
-                                <p className="text-sm text-gray">{order.name}</p>
-                                <p className="text-xs text-gray">
-                                    {formatDate(order.createdAt)}
-                                    {order.completedAt && ` • Dokončeno: ${formatDate(order.completedAt)}`}
-                                </p>
-                            </div>
+                <div className="order-card">
+                    <div className="order-header" onClick={() => setExpanded(!expanded)}>
+                        <div className="flex-1 min-w-0">
+                            <h4 className="truncate" style={{fontWeight:600, fontSize:'0.9375rem', display:'flex', alignItems:'center', gap:'0.4rem'}}>
+                                <span style={{width:'0.5rem', height:'0.5rem', borderRadius:'50%', background: order.color || 'var(--accent)', flexShrink:0}}/>
+                                {order.customer || 'Bez jména'}
+                            </h4>
+                            <p className="text-sm text-gray truncate">{order.name}</p>
+                            <p className="text-xs text-gray">{order.completedAt ? `Dokončeno ${formatDate(order.completedAt)}` : formatDate(order.createdAt)}</p>
                         </div>
                         <div className="flex items-center gap-2">
-                            <div className="text-lg">
-                                <span style={{display:'inline-flex', transform: expanded ? 'rotate(180deg)' : 'none', transition:'transform 0.2s'}}><Icon name="chevronDown" size={18} color="var(--text-muted)" /></span>
+                            <div className="text-right">
+                                <p style={{fontWeight:600, fontSize:'0.875rem', whiteSpace:'nowrap'}}>{formatCurrency(total)}</p>
+                                <p style={{fontSize:'0.75rem', color: profit >= 0 ? '#4a9b62' : 'var(--danger)', whiteSpace:'nowrap'}}>{profit >= 0 ? '+' : ''}{formatCurrency(profit)}</p>
                             </div>
+                            <span style={{display:'inline-flex', transform: expanded ? 'rotate(180deg)' : 'none', transition:'transform 0.2s'}}><Icon name="chevronDown" size={18} color="var(--text-muted)" /></span>
                         </div>
                     </div>
 
-                    {!expanded && (
-                        <div className="grid grid-2 gap-2 list-item mt-3">
-                            <div className="text-center">
-                                <p className="text-xs text-gray">Celkem</p>
-                                <p className="font-semibold text-sm">
-                                    {formatCurrency(total)}
-                                </p>
-                            </div>
-                            <div className="text-center">
-                                <p className="text-xs text-gray">Zisk</p>
-                                <p className="font-semibold text-sm text-green">
-                                    {formatCurrency(profit)}
-                                </p>
-                            </div>
-                        </div>
-                    )}
-
                     {expanded && (
                         <div className="order-details space-y-3 mt-3 pt-3 border-t">
-                            {/* Color indicator header */}
-                            <div 
-                                style={{
-                                    background: `linear-gradient(135deg, ${order.color || '#9b4d8a'} 0%, ${order.color || '#b86aad'} 100%)`,
-                                    margin: '-1rem -1rem 1rem -1rem',
-                                    padding: '0.5rem 1rem',
-                                    borderRadius: '0.75rem 0.75rem 0 0',
-                                    color: 'white',
-                                    fontWeight: '600',
-                                    fontSize: '0.75rem'
-                                }}
-                            >
-                                {order.status === 'active' ? <span style={{display:'inline-flex',alignItems:'center',gap:'0.3rem'}}><Icon name='history' size={14} color='var(--amber)'/>Aktivní zakázka</span> : <span style={{display:'inline-flex',alignItems:'center',gap:'0.3rem'}}><Icon name='checkCircle' size={14} color='#4a9b62'/>Dokončená zakázka</span>}
-                            </div>
-
-                            {/* Summary Stats */}
-                            <div className="grid grid-3 gap-2 mb-3">
-                                <div className="text-center list-item">
-                                    <p className="text-xs text-gray">Celkem</p>
-                                    <p className="font-semibold text-sm">{formatCurrency(total)}</p>
-                                </div>
-                                <div className="text-center list-item">
-                                    <p className="text-xs text-gray">Náklady</p>
-                                    <p className="font-semibold text-sm">{formatCurrency(costs)}</p>
-                                </div>
-                                <div className="text-center list-item">
-                                    <p className="text-xs text-gray">Zisk</p>
-                                    <p className="font-semibold text-sm text-green">{formatCurrency(profit)}</p>
-                                </div>
+                            <div className="flex justify-between text-sm">
+                                <span className="text-gray">Vytvořeno {formatDate(order.createdAt)}</span>
+                                <span className="text-gray">Náklady {formatCurrency(costs)}</span>
                             </div>
 
                             {/* Fabrics */}
@@ -4769,7 +4608,7 @@
                             {/* Extras */}
                             {order.extras && order.extras.length > 0 && (
                                 <div>
-                                    <h5 className="font-medium text-sm mb-1">🔧 Vícepráce</h5>
+                                    <h5 className="font-medium text-sm mb-1">Vícepráce</h5>
                                     {order.extras.map((e, i) => (
                                         <div key={i} className="flex justify-between text-xs text-gray mb-1">
                                             <span>{e.name}</span>
@@ -4782,7 +4621,7 @@
                             {/* Images */}
                             {order.images && order.images.length > 0 && (
                                 <div>
-                                    <h5 className="font-medium text-sm mb-1">📷 Fotografie</h5>
+                                    <h5 className="font-medium text-sm mb-1">Fotografie</h5>
                                     <div className="image-grid">
                                         {order.images.map((img, i) => (
                                             <img 
@@ -4909,7 +4748,7 @@
 
                     <div className="card">
                         <h3 className="font-semibold mb-3">
-                            🎨 Logo aplikace
+                            Logo aplikace
                         </h3>
                         <div className="text-center mb-4">
                             <div style={{fontSize: '4rem', height: '5rem', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
@@ -4918,7 +4757,7 @@
                         </div>
                         <div className="space-y-2">
                             <label className="btn btn-secondary w-full" style={{cursor: 'pointer'}}>
-                                📤 Nahrát vlastní logo
+                                Nahrát vlastní logo
                                 <input
                                     type="file"
                                     accept="image/*"
@@ -5003,7 +4842,7 @@
                                     placeholder="https://script.google.com/macros/s/..."
                                 />
                                 <p className="text-xs text-gray mt-1">
-                                    📖 Návod na získání URL najdete v dokumentaci
+                                    Návod na získání URL najdete v dokumentaci
                                 </p>
                             </div>
                             
@@ -5090,7 +4929,7 @@
                             </button>
                             <div>
                                 <label className="btn btn-secondary w-full" style={{cursor: 'pointer'}}>
-                                    📤 Nahrát zálohu (JSON)
+                                    Nahrát zálohu (JSON)
                                     <input
                                         type="file"
                                         accept=".json"
