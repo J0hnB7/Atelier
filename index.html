@@ -1597,6 +1597,94 @@
             );
         };
 
+        // ── Tabulka výdělků po měsících ────────────────────────────────
+        const MonthlyTable = ({ completedOrders }) => {
+            const byMonth = {};
+            completedOrders.forEach(o => {
+                const d = new Date(o.completedAt || o.createdAt);
+                if (isNaN(d)) return;
+                const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+                const m = byMonth[key] || (byMonth[key] = { count: 0, revenue: 0, costs: 0 });
+                m.count += 1;
+                m.revenue += calculateOrderTotal(o);
+                m.costs += calculateOrderCosts(o);
+            });
+            const years = [...new Set(Object.keys(byMonth).map(k => k.slice(0, 4)))].sort().reverse();
+            const thisYear = String(new Date().getFullYear());
+            const [year, setYear] = useState(years.includes(thisYear) ? thisYear : (years[0] || thisYear));
+
+            const now = new Date();
+            const lastMonth = year === thisYear ? now.getMonth() + 1 : 12;
+            const rows = [];
+            for (let m = lastMonth; m >= 1; m--) {
+                const key = `${year}-${String(m).padStart(2, '0')}`;
+                const v = byMonth[key] || { count: 0, revenue: 0, costs: 0 };
+                const label = new Date(Number(year), m - 1, 1).toLocaleDateString('cs-CZ', { month: 'long' });
+                rows.push({ key, label: label.charAt(0).toUpperCase() + label.slice(1), ...v, profit: v.revenue - v.costs });
+            }
+            const sum = rows.reduce((a, r) => ({ count: a.count + r.count, revenue: a.revenue + r.revenue, costs: a.costs + r.costs }), { count: 0, revenue: 0, costs: 0 });
+            const best = rows.reduce((b, r) => (r.profit > (b?.profit ?? 0) ? r : b), null);
+            const fmt = (n) => new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 0 }).format(Math.round(n));
+            const cell = { padding: '0.5rem 0.35rem', textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' };
+
+            return (
+                <div className="card">
+                    <div className="flex items-center justify-between mb-3" style={{gap:'0.5rem', flexWrap:'wrap'}}>
+                        <h3 className="font-semibold flex items-center gap-2">
+                            <span className="section-icon"><Icon name="calendar" size={14} color="var(--accent)" /></span>
+                            <span>Výdělek po měsících</span>
+                        </h3>
+                        {years.length > 1 && (
+                            <div style={{display:'flex', gap:'0.3rem'}}>
+                                {years.map(y => (
+                                    <button key={y} type="button" onClick={() => setYear(y)}
+                                        style={{border:`1px solid ${y === year ? 'var(--accent)' : 'var(--border)'}`, background: y === year ? 'var(--accent)' : 'transparent', color: y === year ? '#fff' : 'var(--text-secondary)', borderRadius:'2rem', padding:'0.2rem 0.7rem', fontSize:'0.75rem', fontWeight:500, cursor:'pointer'}}>
+                                        {y}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                    {sum.count === 0 ? (
+                        <p className="text-sm text-gray">V roce {year} zatím žádné dokončené zakázky.</p>
+                    ) : (
+                        <div style={{overflowX:'auto'}}>
+                            <table style={{width:'100%', borderCollapse:'collapse', fontSize:'0.82rem'}}>
+                                <thead>
+                                    <tr style={{color:'var(--text-muted)', fontSize:'0.7rem', textTransform:'uppercase', letterSpacing:'0.04em'}}>
+                                        <th style={{...cell, textAlign:'left', fontWeight:600}}>Měsíc</th>
+                                        <th style={{...cell, fontWeight:600}}>Zak.</th>
+                                        <th style={{...cell, fontWeight:600}}>Obrat</th>
+                                        <th style={{...cell, fontWeight:600}}>Náklady</th>
+                                        <th style={{...cell, fontWeight:600}}>Zisk</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {rows.map(r => (
+                                        <tr key={r.key} style={{borderTop:'1px solid var(--border)', color: r.count ? 'var(--text-primary)' : 'var(--text-muted)'}}>
+                                            <td style={{...cell, textAlign:'left', fontWeight: r === best ? 600 : 400}}>{r.label}{r === best && r.profit > 0 ? ' ★' : ''}</td>
+                                            <td style={cell}>{r.count || '–'}</td>
+                                            <td style={cell}>{r.count ? fmt(r.revenue) : '–'}</td>
+                                            <td style={cell}>{r.count ? fmt(r.costs) : '–'}</td>
+                                            <td style={{...cell, fontWeight:600, color: !r.count ? 'var(--text-muted)' : r.profit >= 0 ? '#4a9b62' : 'var(--danger)'}}>{r.count ? fmt(r.profit) : '–'}</td>
+                                        </tr>
+                                    ))}
+                                    <tr style={{borderTop:'2px solid var(--accent-pale)', fontWeight:700}}>
+                                        <td style={{...cell, textAlign:'left'}}>Celkem {year}</td>
+                                        <td style={cell}>{sum.count}</td>
+                                        <td style={cell}>{fmt(sum.revenue)}</td>
+                                        <td style={cell}>{fmt(sum.costs)}</td>
+                                        <td style={{...cell, color: sum.revenue - sum.costs >= 0 ? '#4a9b62' : 'var(--danger)'}}>{fmt(sum.revenue - sum.costs)}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <p className="text-xs text-gray mt-2">Částky v Kč, podle data dokončení zakázky. ★ = nejziskovější měsíc. Průměrný zisk na zakázku v roce {year}: {fmt((sum.revenue - sum.costs) / sum.count)} Kč.</p>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
         // Dashboard Component
         const Dashboard = ({ orders, fabrics, decorations, basics, openOrder }) => {
             const activeOrders = orders.filter(o => o.status === 'active').sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
@@ -1765,6 +1853,9 @@
 
                     {/* Interactive Line Chart */}
                     <LineChart data={monthlyChartData} />
+
+                    {/* Tabulka po měsících */}
+                    <MonthlyTable completedOrders={completedOrders} />
 
                     {/* Analytics Cards */}
                     <div style={{display:'grid', gap:'1rem', gridTemplateColumns:'1fr'}}>
