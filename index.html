@@ -1250,6 +1250,7 @@
                                     focusCustomerId={focusCustomerId}
                                     clearFocus={() => setFocusCustomerId(null)}
                                     showToast={showToast}
+                                    logo={logo}
                                 />
                             )}
                             {!globalSearch && activeTab === 'history' && (
@@ -4002,6 +4003,161 @@
             return new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
         };
 
+        // ── PDF s mírami zákaznice ─────────────────────────────────────
+        let jsPdfPromise = null;
+        const loadJsPDF = () => {
+            if (window.jspdf) return Promise.resolve(window.jspdf.jsPDF);
+            if (!jsPdfPromise) {
+                jsPdfPromise = new Promise((resolve, reject) => {
+                    const s = document.createElement('script');
+                    s.src = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';
+                    s.onload = () => resolve(window.jspdf.jsPDF);
+                    s.onerror = () => { jsPdfPromise = null; reject(new Error('Nepodařilo se načíst knihovnu pro PDF (jste online?)')); };
+                    document.head.appendChild(s);
+                });
+            }
+            return jsPdfPromise;
+        };
+        const loadImage = (src) => new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => reject(new Error('Obrázek se nepodařilo načíst'));
+            img.src = src;
+        });
+
+        // Sdílení souboru (telefon: nabídka Sdílet), jinak stažení
+        const shareFile = async (blob, filename, title) => {
+            try {
+                const file = new File([blob], filename, { type: blob.type });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({ files: [file], title: title || filename });
+                    return 'shared';
+                }
+            } catch (e) {
+                if (e.name === 'AbortError') return 'cancelled';
+            }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = filename;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            return 'downloaded';
+        };
+
+        // Vykreslí A4 stránku na canvas (čeština v pořádku) a vloží ji do PDF
+        const buildCustomerPdf = async (c, logo) => {
+            const jsPDF = await loadJsPDF();
+            try { await document.fonts.ready; } catch (e) {}
+            const W = 1240, H = 1754; // A4 při 150 dpi
+            const cv = document.createElement('canvas');
+            cv.width = W; cv.height = H;
+            const ctx = cv.getContext('2d');
+            const ACC = '#9b4d8a', TXT = '#2a1f28', GREY = '#7a5a74', LINE = '#ead7e6';
+            const SERIF = "'Playfair Display', Georgia, 'Times New Roman', serif";
+            const SANS = "'DM Sans', 'Helvetica Neue', Arial, sans-serif";
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+            // jemný pruh nahoře
+            const grad = ctx.createLinearGradient(0, 0, W, 0);
+            grad.addColorStop(0, '#fce8f3'); grad.addColorStop(1, '#f0eaff');
+            ctx.fillStyle = grad; ctx.fillRect(0, 0, W, 250);
+
+            // logo
+            const logoSrc = logo && logo.startsWith('data:') ? logo : DEFAULT_LOGO;
+            try {
+                const li = await loadImage(logoSrc);
+                ctx.save(); ctx.beginPath(); ctx.arc(160, 125, 70, 0, Math.PI * 2); ctx.clip();
+                ctx.drawImage(li, 90, 55, 140, 140); ctx.restore();
+            } catch (e) {}
+
+            ctx.fillStyle = ACC; ctx.font = `500 30px ${SANS}`;
+            ctx.fillText('MÍRY ZÁKAZNICE', 270, 100);
+            ctx.fillStyle = TXT; ctx.font = `600 56px ${SERIF}`;
+            ctx.fillText(c.name || '', 270, 165);
+            ctx.fillStyle = GREY; ctx.font = `400 26px ${SANS}`;
+            const contact = [c.phone, c.email].filter(Boolean).join('   ·   ');
+            if (contact) ctx.fillText(contact, 270, 210);
+            if (c.measuredAt) {
+                ctx.textAlign = 'right';
+                ctx.fillText('Naměřeno', W - 90, 100);
+                ctx.fillStyle = TXT; ctx.font = `600 30px ${SANS}`;
+                ctx.fillText(formatDate(c.measuredAt), W - 90, 140);
+                ctx.textAlign = 'left';
+            }
+
+            // tabulka měr (vlevo)
+            let y = 320;
+            const x0 = 90, x1 = 700;
+            let lastGroup = null;
+            MEASUREMENTS.forEach(m => {
+                if (m.group !== lastGroup) {
+                    if (lastGroup) y += 18;
+                    ctx.fillStyle = ACC; ctx.font = `700 22px ${SANS}`;
+                    ctx.fillText(m.group.toUpperCase(), x0, y);
+                    y += 16;
+                    ctx.fillStyle = ACC; ctx.fillRect(x0, y, x1 - x0, 2);
+                    y += 46;
+                    lastGroup = m.group;
+                }
+                const v = c.measurements?.[m.key];
+                // číslo v kroužku
+                ctx.beginPath(); ctx.arc(x0 + 20, y - 10, 19, 0, Math.PI * 2);
+                ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = ACC; ctx.stroke();
+                ctx.fillStyle = ACC; ctx.font = `700 20px ${SANS}`; ctx.textAlign = 'center';
+                ctx.fillText(String(measNum(m.key)), x0 + 20, y - 3);
+                ctx.textAlign = 'left';
+                ctx.fillStyle = v != null ? TXT : '#b09aad'; ctx.font = `400 28px ${SANS}`;
+                ctx.fillText(m.label, x0 + 58, y);
+                ctx.textAlign = 'right';
+                ctx.font = v != null ? `700 30px ${SANS}` : `400 28px ${SANS}`;
+                ctx.fillText(v != null ? `${String(v).replace('.', ',')} cm` : '–', x1, y);
+                ctx.textAlign = 'left';
+                ctx.fillStyle = LINE; ctx.fillRect(x0, y + 20, x1 - x0, 1.5);
+                y += 62;
+            });
+
+            // postava (vpravo)
+            try {
+                const fig = await loadImage(figureDataUrl);
+                const fw = 440, fh = fw * 640 / 330;
+                ctx.drawImage(fig, W - 90 - fw, 290, fw, fh);
+            } catch (e) {}
+
+            // poznámky
+            let ny = Math.max(y + 20, 290 + 440 * 640 / 330 + 30);
+            if (c.notes && c.notes.trim()) {
+                ctx.fillStyle = ACC; ctx.font = `700 22px ${SANS}`;
+                ctx.fillText('POZNÁMKY', x0, ny);
+                ny += 16; ctx.fillRect(x0, ny, W - 180, 2); ny += 44;
+                ctx.fillStyle = TXT; ctx.font = `400 27px ${SANS}`;
+                const maxW = W - 180;
+                c.notes.split('\n').forEach(par => {
+                    let line = '';
+                    par.split(' ').forEach(word => {
+                        const test = line ? line + ' ' + word : word;
+                        if (ctx.measureText(test).width > maxW && line) {
+                            if (ny < H - 120) ctx.fillText(line, x0, ny);
+                            ny += 40; line = word;
+                        } else line = test;
+                    });
+                    if (ny < H - 120) ctx.fillText(line, x0, ny);
+                    ny += 40;
+                });
+            }
+
+            // patička
+            ctx.fillStyle = LINE; ctx.fillRect(90, H - 100, W - 180, 1.5);
+            ctx.fillStyle = GREY; ctx.font = `400 22px ${SANS}`;
+            ctx.fillText('Ateliér VIKA', 90, H - 60);
+            ctx.textAlign = 'right';
+            ctx.fillText(`Vytvořeno ${formatDate(new Date())}`, W - 90, H - 60);
+            ctx.textAlign = 'left';
+
+            const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+            pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, 297);
+            pdf.setProperties({ title: `Míry – ${c.name}`, author: 'Ateliér VIKA' });
+            return pdf.output('blob');
+        };
+
         const measurementsToText = (c) => {
             const lines = [`Míry – ${c.name}${c.measuredAt ? ' (' + formatDate(c.measuredAt) + ')' : ''}`];
             MEASUREMENTS.forEach(m => {
@@ -4011,7 +4167,7 @@
             return lines.join('\n');
         };
 
-        const Customers = ({ customers, setCustomers, orders, openOrder, focusCustomerId, clearFocus, showToast }) => {
+        const Customers = ({ customers, setCustomers, orders, openOrder, focusCustomerId, clearFocus, showToast, logo }) => {
             const [search, setSearch] = useState('');
             const [expandedId, setExpandedId] = useState(null);
             const [editing, setEditing] = useState(null); // null | { ...customer } (nová = bez id)
@@ -4162,6 +4318,21 @@
                 } catch (err) {
                     console.error(err);
                     alert('❌ Soubor se nepodařilo načíst: ' + err.message);
+                } finally {
+                    setBusy(false);
+                }
+            };
+
+            const exportPdf = async (c) => {
+                try {
+                    setBusy(true);
+                    const blob = await buildCustomerPdf(c, logo);
+                    const fname = `miry-${c.name.replace(/[^\p{L}\p{N}]+/gu, '-')}.pdf`;
+                    const res = await shareFile(blob, fname, `Míry – ${c.name}`);
+                    if (res === 'downloaded') showToast('✅ PDF staženo');
+                } catch (e) {
+                    console.error(e);
+                    alert('❌ PDF se nepodařilo vytvořit: ' + e.message);
                 } finally {
                     setBusy(false);
                 }
@@ -4374,6 +4545,7 @@
                                                         ))}
                                                     </div>
 
+                                                    <button onClick={() => exportPdf(c)} disabled={busy} className="btn btn-primary w-full" style={{marginTop:'0.25rem'}}><Icon name="share" size={15}/> {busy ? 'Vytvářím PDF…' : 'PDF – sdílet / stáhnout'}</button>
                                                     <div className="grid grid-2 border-t pt-3" style={{gap:'0.5rem'}}>
                                                         <button onClick={() => startEdit(c)} className="btn btn-secondary btn-small"><Icon name="edit" size={14}/> Upravit</button>
                                                         <button onClick={() => shareMeasurements(c)} className="btn btn-secondary btn-small"><Icon name="share" size={14}/> Sdílet míry</button>
