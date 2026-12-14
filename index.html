@@ -2,7 +2,7 @@
 <html lang="cs">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="VIKA">
@@ -529,6 +529,16 @@
         /* Sekce ve formuláři zakázky */
         .card .border-t > .flex > h4, .card .border-t > h4 { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
         .card .border-t > .flex > h4 svg, .card .border-t > h4 svg { display: none; }
+        /* Spodní navigace (bez horní lišty) */
+        .main { padding: calc(0.75rem + env(safe-area-inset-top)) 0 1.5rem 0; }
+        .bottom-nav { flex-shrink: 0; display: flex; background: #fff; border-top: 1px solid var(--border); padding: 0.35rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom)); position: relative; z-index: 40; }
+        .bottom-tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; background: none; border: none; padding: 0.3rem 0; font-size: 0.6875rem; font-weight: 500; color: var(--text-muted); cursor: pointer; font-family: 'DM Sans', sans-serif; touch-action: manipulation; }
+        .bottom-tab.active { color: var(--accent); }
+        .nav-badge { position: absolute; top: -5px; right: -10px; background: #e53e3e; color: #fff; border-radius: 9px; min-width: 17px; height: 17px; padding: 0 4px; font-size: 0.625rem; font-weight: 700; display: flex; align-items: center; justify-content: center; line-height: 1; }
+        .card-label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+        .alert-ic { width: 1.75rem; height: 1.75rem; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .toast { bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
+        @supports (padding: env(safe-area-inset-bottom)) { .main { padding-bottom: 1.5rem; } }
     </style>
 </head>
 <body>
@@ -580,6 +590,7 @@
                 close: <><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></>,
                 chevronDown: <><polyline points="6 9 12 15 18 9"/></>,
                 chevronRight: <><polyline points="9 18 15 12 9 6"/></>,
+                chevronLeft: <><polyline points="15 18 9 12 15 6"/></>,
                 rotate: <><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></>,
                 wifi: <><path d="M5 12.55a11 11 0 0114.08 0"/><path d="M1.42 9a16 16 0 0121.16 0"/><path d="M8.53 16.11a6 6 0 016.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></>,
                 money: <><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></>,
@@ -858,9 +869,7 @@
         // Main App Component
         const AtelierManager = () => {
             const [activeTab, setActiveTab] = useState('dashboard');
-            const [globalSearch, setGlobalSearch] = useState('');
-            const [showNotifications, setShowNotifications] = useState(false);
-            const [seenAlertIds, setSeenAlertIds] = useLocalStorage('seenAlertIds', []);
+            const globalSearch = ''; // globální hledání bylo zrušeno – každá stránka má vlastní
             const [fabrics, setFabrics] = useLocalStorage('fabrics', []);
             const [decorations, setDecorations] = useLocalStorage('decorations', []);
             const [basics, setBasics] = useLocalStorage('basics', []);
@@ -1040,43 +1049,49 @@
             }, [orders, fabrics, decorations, basics, rates, customers]);
 
             // ── Upozornění (zvoneček) ─────────────────────────────────
+            // Upozornění pro Přehled – seřazená podle naléhavosti, sklad sloučený do jednoho řádku
             const alerts = React.useMemo(() => {
                 const list = [];
                 orders.filter(o => o.status === 'active').forEach(o => {
+                    const who = o.customer || o.name;
                     const d = daysUntil(o.deadline);
                     if (d !== null && d <= 3) {
                         list.push({
-                            id: `deadline-${o.id}-${o.deadline}`, kind: 'deadline', orderId: o.id, severity: d < 0 ? 'danger' : 'warn',
-                            title: d < 0 ? `Po termínu: ${o.customer || o.name}` : `Termín ${formatDays(d)}: ${o.customer || o.name}`,
-                            sub: `${o.name} · odevzdání ${formatDate(o.deadline)}`
+                            id: `deadline-${o.id}`, kind: 'deadline', orderId: o.id, days: d, severity: d < 0 ? 'danger' : 'warn',
+                            title: d < 0 ? `Po termínu · ${who}` : `Odevzdání ${formatDays(d)} · ${who}`,
+                            sub: `${o.name} · ${formatDate(o.deadline)}`
                         });
                     }
                     const f = nextFitting(o);
                     const fd = f ? daysUntil(f.date) : null;
                     if (f && fd !== null && fd <= 1) {
                         list.push({
-                            id: `fitting-${o.id}-${f.id}-${f.date}`, kind: 'fitting', orderId: o.id, severity: fd < 0 ? 'danger' : 'warn',
-                            title: fd < 0 ? `Zkouška nezapsaná: ${o.customer || o.name}` : `Zkouška ${formatDays(fd)}: ${o.customer || o.name}`,
-                            sub: `${o.name} · ${formatDate(f.date)}${f.time ? ' ' + f.time : ''}`
+                            id: `fitting-${o.id}-${f.id}`, kind: 'fitting', orderId: o.id, days: fd, severity: fd < 0 ? 'danger' : 'warn',
+                            title: fd < 0 ? `Zkouška bez záznamu · ${who}` : `Zkouška ${formatDays(fd)}${f.time ? ' ' + f.time : ''} · ${who}`,
+                            sub: fd < 0 ? `${o.name} · ${formatDate(f.date)} – odškrtněte nebo přesuňte` : o.name
                         });
                     }
                 });
-                fabrics.filter(f => f.quantity < 3).forEach(f => list.push({ id: `stock-f-${f.id}-${f.quantity}`, kind: 'stock', severity: 'danger', title: `Dochází látka: ${f.name}`, sub: `Zbývá ${f.quantity} m²` }));
-                decorations.filter(d => d.quantity < 5).forEach(d => list.push({ id: `stock-d-${d.id}-${d.quantity}`, kind: 'stock', severity: 'danger', title: `Dochází zdobení: ${d.name}`, sub: `Zbývá ${d.quantity} ${d.unit || 'ks'}` }));
-                basics.filter(b => b.quantity < 10).forEach(b => list.push({ id: `stock-b-${b.id}-${b.quantity}`, kind: 'stock', severity: 'danger', title: `Dochází basic: ${b.name}`, sub: `Zbývá ${b.quantity} ${b.unit || 'ks'}` }));
+                list.sort((x, y) => x.days - y.days || (x.kind === 'fitting' ? -1 : 1));
+                const low = [
+                    ...fabrics.filter(f => f.quantity < 3).map(f => `${f.name} (${f.quantity} m²)`),
+                    ...decorations.filter(d => d.quantity < 5).map(d => `${d.name} (${d.quantity} ${d.unit || 'ks'})`),
+                    ...basics.filter(b => b.quantity < 10).map(b => `${b.name} (${b.quantity} ${b.unit || 'ks'})`),
+                ];
+                if (low.length === 1) {
+                    list.push({ id: 'stock', kind: 'stock', severity: 'warn', title: `Dochází · ${low[0].replace(/ \(.*\)$/, '')}`, sub: `zbývá ${low[0].match(/\((.*)\)$/)?.[1] || ''}` });
+                } else if (low.length > 1) {
+                    list.push({ id: 'stock', kind: 'stock', severity: 'warn', title: `Dochází ${low.length} ${low.length < 5 ? 'položky' : 'položek'} skladu`, sub: low.slice(0, 3).join(', ') + (low.length > 3 ? '…' : '') });
+                }
                 return list;
             }, [orders, fabrics, decorations, basics]);
-            const unreadAlerts = alerts.filter(a => !seenAlertIds.includes(a.id)).length;
 
             const openOrder = (orderId) => {
                 setActiveTab('orders');
-                setGlobalSearch('');
-                setShowNotifications(false);
                 setFocusOrderId(orderId);
             };
             const openCustomer = (customerId) => {
                 setActiveTab('customers');
-                setGlobalSearch('');
                 setFocusCustomerId(customerId);
             };
 
@@ -1091,222 +1106,11 @@
 
             return (
                 <div style={{display:'flex', flexDirection:'column', height:'100%'}}>
-                    {/* Header */}
-                    <header className="header" style={{paddingTop:'0.75rem', paddingBottom:'0.75rem', position:'relative'}}>
-                        <div className="container">
-                            <div style={{display:'flex', alignItems:'center', gap:'0.75rem'}}>
-                                {/* Logo – vlastní logo z Nastavení, jinak výchozí */}
-                                {logo && logo.startsWith('data:') ? (
-                                    <img src={logo} alt="Logo" style={{height:'2.5rem', width:'2.5rem', objectFit:'contain', borderRadius:'50%', flexShrink:0}} />
-                                ) : (
-                                    <img src={DEFAULT_LOGO} alt="Vika Logo" style={{height:'2.5rem', width:'2.5rem', objectFit:'contain', borderRadius:'50%', flexShrink:0}} />
-                                )}
-
-                                {/* Global Search */}
-                                <div style={{flex:1, position:'relative'}}>
-                                    <span style={{position:'absolute', left:'0.75rem', top:'50%', transform:'translateY(-50%)', color:'var(--text-muted)', pointerEvents:'none', display:'flex'}}>
-                                        <Icon name="search" size={16} color="var(--text-muted)"/>
-                                    </span>
-                                    <input
-                                        type="text"
-                                        value={globalSearch}
-                                        onChange={(e) => setGlobalSearch(e.target.value)}
-                                        placeholder="Hledat..."
-                                        style={{
-                                            width:'100%', border:'none', borderRadius:'2rem',
-                                            background:'rgba(255,255,255,0.85)', padding:'0.55rem 1rem 0.55rem 2.25rem',
-                                            fontSize:'0.9rem', color:'var(--text-primary)', outline:'none',
-                                            boxShadow:'0 1px 4px rgba(155,77,138,0.10)'
-                                        }}
-                                    />
-                                </div>
-
-                                {/* Bell */}
-                                <div style={{display:'flex', alignItems:'center', flexShrink:0}}>
-                                    <button
-                                        onClick={() => {
-                                            const newVal = !showNotifications;
-                                            setShowNotifications(newVal);
-                                            // Označit aktuální upozornění jako přečtená
-                                            if (newVal) setSeenAlertIds(alerts.map(a => a.id));
-                                        }}
-                                        style={{
-                                            position:'relative', background:'none', border:'none', cursor:'pointer',
-                                            width:'2.25rem', height:'2.25rem', display:'flex', alignItems:'center', justifyContent:'center'
-                                        }}
-                                    >
-                                        <Icon name="bell" size={22} color="var(--text-primary)"/>
-                                        {unreadAlerts > 0 && (
-                                            <span style={{
-                                                position:'absolute', top:'0.1rem', right:'0.1rem',
-                                                background:'#e53e3e', color:'#fff', borderRadius:'50%',
-                                                minWidth:'1rem', height:'1rem', fontSize:'0.6rem',
-                                                display:'flex', alignItems:'center', justifyContent:'center',
-                                                fontWeight:700, lineHeight:1
-                                            }}>{unreadAlerts}</span>
-                                        )}
-                                    </button>
-                                </div>
-                            </div>
-
-                            {/* Notification Panel */}
-                            {showNotifications && (
-                                <div style={{
-                                    position:'absolute', right:'1rem', top:'4.5rem', zIndex:200,
-                                    background:'#fff', borderRadius:'1rem', boxShadow:'0 8px 32px rgba(155,77,138,0.18)',
-                                    width:'min(320px, calc(100vw - 2rem))', overflow:'hidden',
-                                    border:'1px solid rgba(155,77,138,0.12)'
-                                }}>
-                                    <div style={{padding:'1rem 1.25rem 0.5rem', borderBottom:'1px solid var(--border)', display:'flex', alignItems:'center', justifyContent:'space-between'}}>
-                                        <span style={{fontWeight:600, fontSize:'0.95rem'}}>Upozornění</span>
-                                        <button onClick={()=>setShowNotifications(false)} style={{background:'none',border:'none',cursor:'pointer',color:'var(--text-muted)'}}>
-                                            <Icon name="close" size={16} color="var(--text-muted)"/>
-                                        </button>
-                                    </div>
-                                    <div style={{maxHeight:'60vh', overflowY:'auto', padding:'0.5rem 0'}}>
-                                        {alerts.map(a => (
-                                            <div key={a.id}
-                                                onClick={a.orderId ? () => openOrder(a.orderId) : undefined}
-                                                style={{padding:'0.75rem 1.25rem', borderBottom:'1px solid var(--border)', display:'flex', alignItems:'center', gap:'0.75rem', cursor: a.orderId ? 'pointer' : 'default'}}>
-                                                <span style={{width:'2rem',height:'2rem',borderRadius:'0.5rem',background: a.severity === 'danger' ? 'rgba(229,62,62,0.1)' : 'rgba(196,138,80,0.14)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
-                                                    <Icon name={a.kind === 'stock' ? 'alert' : a.kind === 'fitting' ? 'scissors' : 'calendar'} size={15} color={a.severity === 'danger' ? '#e53e3e' : 'var(--amber)'}/>
-                                                </span>
-                                                <div>
-                                                    <p style={{fontSize:'0.85rem',fontWeight:500,margin:0}}>{a.title}</p>
-                                                    <p style={{fontSize:'0.75rem',color:'var(--text-muted)',margin:0}}>{a.sub}</p>
-                                                </div>
-                                            </div>
-                                        ))}
-                                        {alerts.length === 0 && (
-                                            <div style={{padding:'1.5rem 1.25rem', textAlign:'center', color:'var(--text-muted)'}}>
-                                                <Icon name="checkCircle" size={24} color="var(--success)"/>
-                                                <p style={{marginTop:'0.5rem', fontSize:'0.875rem'}}>Vše v pořádku, žádná upozornění</p>
-                                            </div>
-                                        )}
-                                        <div style={{padding:'0.75rem 1.25rem', display:'flex', alignItems:'center', gap:'0.75rem'}}>
-                                            <span style={{width:'2rem',height:'2rem',borderRadius:'0.5rem',background:'rgba(155,77,138,0.1)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
-                                                <Icon name="sparkle" size={15} color="var(--accent)"/>
-                                            </span>
-                                            <div>
-                                                <p style={{fontSize:'0.85rem',fontWeight:500,margin:0}}>Novinky v aplikaci</p>
-                                                <p style={{fontSize:'0.75rem',color:'var(--text-muted)',margin:0}}>Termíny, fáze a zkoušky zakázek, kartotéka zákaznic s mírami a importem z Excelu</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* Sync status - small */}
-                            {syncEnabled && (
-                                <div style={{textAlign:'right', marginTop:'0.25rem', fontSize:'0.7rem', color:'var(--text-muted)'}}>
-                                    {syncStatus === 'syncing' && <span style={{color:'#c48a50'}}>⟳ Sync...</span>}
-                                    {syncStatus === 'success' && <span style={{color:'var(--success)'}}>✓ Sync</span>}
-                                    {syncStatus === 'error' && <span style={{color:'var(--danger)'}}>✗ Offline</span>}
-                                </div>
-                            )}
-                        </div>
-
-                    </header>
-                    {/* Navigation */}
-                    <nav className="nav">
-                        <div className="container">
-                            <ul className="nav-list">
-                                {tabs.map(tab => (
-                                    <li key={tab.id}>
-                                        <button
-                                            onClick={() => setActiveTab(tab.id)}
-                                            className={`nav-button ${activeTab === tab.id ? 'active' : ''}`}
-                                        >
-                                            <Icon name={tab.icon} size={18} />
-                                            <span className="nav-label">{tab.label}</span>
-                                        </button>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    </nav>
-
-
-
                     {/* Main Content */}
                     <main className="main">
                         <div className="container">
-                            {globalSearch && (() => {
-                                const q = normalizeText(globalSearch);
-                                const has = (v) => normalizeText(v).includes(q);
-                                const matchOrders = orders.filter(o => has(o.name) || has(o.customer) || has(o.notes));
-                                const matchCustomers = customers.filter(c => has(c.name) || has(c.phone) || has(c.email));
-                                const matchFabrics = fabrics.filter(f => has(f.name) || has(f.type) || has(f.color));
-                                const matchDecorations = (decorations||[]).filter(d => has(d.name) || has(d.color));
-                                const matchBasics = (basics||[]).filter(b => has(b.name) || has(b.color));
-                                const total = matchOrders.length + matchCustomers.length + matchFabrics.length + matchDecorations.length + matchBasics.length;
-                                const rowStyle = {padding:'0.5rem 0', borderBottom:'1px solid var(--border)', cursor:'pointer', display:'flex', justifyContent:'space-between', alignItems:'center'};
-                                const headStyle = {fontSize:'0.75rem', fontWeight:600, color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'0.05em', marginBottom:'0.5rem'};
-                                return (
-                                    <div className="fade-in" style={{marginBottom:'1rem'}}>
-                                        <div style={{display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:'0.75rem'}}>
-                                            <span style={{fontSize:'0.85rem', color:'var(--text-muted)'}}>
-                                                Výsledky pro <strong style={{color:'var(--accent)'}}>"{globalSearch}"</strong> — celkem {total}
-                                            </span>
-                                            <button onClick={()=>setGlobalSearch('')} style={{background:'none',border:'none',cursor:'pointer',fontSize:'0.8rem',color:'var(--text-muted)',display:'flex',alignItems:'center',gap:'0.25rem'}}>
-                                                <Icon name="close" size={13} color="var(--text-muted)"/> Zrušit
-                                            </button>
-                                        </div>
-                                        {matchOrders.length > 0 && (
-                                            <div className="card" style={{marginBottom:'0.75rem'}}>
-                                                <p style={headStyle}>Zakázky ({matchOrders.length})</p>
-                                                {matchOrders.map(o => (
-                                                    <div key={o.id} onClick={()=> o.status === 'completed' ? (setActiveTab('history'), setGlobalSearch('')) : openOrder(o.id)} style={rowStyle}>
-                                                        <div>
-                                                            <p style={{fontWeight:500, fontSize:'0.9rem', margin:0}}>{o.customer || o.name}</p>
-                                                            <p style={{fontSize:'0.78rem', color:'var(--text-muted)', margin:0}}>{o.name}{o.deadline && o.status !== 'completed' ? ` · termín ${formatDate(o.deadline)}` : ''}</p>
-                                                        </div>
-                                                        <span style={{fontSize:'0.78rem', color: o.status==='completed' ? 'var(--success)' : getStage(o).color, fontWeight:500}}>{o.status==='completed' ? '✓ Hotovo' : getStage(o).label}</span>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        )}
-                                        {matchCustomers.length > 0 && (
-                                            <div className="card" style={{marginBottom:'0.75rem'}}>
-                                                <p style={headStyle}>Zákaznice ({matchCustomers.length})</p>
-                                                {matchCustomers.map(c => (
-                                                    <div key={c.id} onClick={()=>openCustomer(c.id)} style={rowStyle}>
-                                                        <div>
-                                                            <p style={{fontWeight:500, fontSize:'0.9rem', margin:0}}>{c.name}</p>
-                                                            <p style={{fontSize:'0.78rem', color:'var(--text-muted)', margin:0}}>{c.phone || c.email || 'bez kontaktu'}</p>
-                                                        </div>
-                                                        <Icon name="chevronRight" size={16} color="var(--text-muted)"/>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        )}
-                                        {(matchFabrics.length > 0 || matchDecorations.length > 0 || matchBasics.length > 0) && (
-                                            <div className="card" style={{marginBottom:'0.75rem'}}>
-                                                <p style={headStyle}>Sklad ({matchFabrics.length + matchDecorations.length + matchBasics.length})</p>
-                                                {[...matchFabrics.map(f=>({...f,_cat:'Látka'})), ...matchDecorations.map(d=>({...d,_cat:'Zdobení'})), ...matchBasics.map(b=>({...b,_cat:'Basic'}))].map(item => (
-                                                    <div key={item._cat + item.id} onClick={()=>{setActiveTab('inventory');setGlobalSearch('');}} style={rowStyle}>
-                                                        <div>
-                                                            <p style={{fontWeight:500, fontSize:'0.9rem', margin:0}}>{item.name}</p>
-                                                            <p style={{fontSize:'0.78rem', color:'var(--text-muted)', margin:0}}>{item._cat}{item.color ? ` · ${item.color}` : ''}</p>
-                                                        </div>
-                                                        <span style={{fontSize:'0.82rem', color:'var(--text-muted)'}}>{item.quantity} {item.unit || (item._cat==='Látka' ? 'm²' : 'ks')}</span>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        )}
-                                        {total === 0 && (
-                                            <div className="card">
-                                                <div className="empty-state">
-                                                    <Icon name="search" size={28} color="var(--text-muted)"/>
-                                                    <p style={{marginTop:'0.5rem'}}>Nic nenalezeno pro "{globalSearch}"</p>
-                                                </div>
-                                            </div>
-                                        )}
-                                    </div>
-                                );
-                            })()}
                             {!globalSearch && activeTab === 'dashboard' && (
-                                <Dashboard orders={orders} fabrics={fabrics} decorations={decorations} basics={basics} openOrder={openOrder} />
+                                <Dashboard orders={orders} fabrics={fabrics} decorations={decorations} basics={basics} openOrder={openOrder} alerts={alerts} goTo={(t) => { setActiveTab(t); scrollMainTop(); }} logo={logo} />
                             )}
                             {!globalSearch && activeTab === 'inventory' && (
                                 <Inventory fabrics={fabrics} setFabrics={setFabrics} decorations={decorations} setDecorations={setDecorations} basics={basics} setBasics={setBasics} orders={orders} showToast={showToast} globalSearch={globalSearch} />
@@ -1359,11 +1163,31 @@
                                     loadFromGoogleSheets={loadFromGoogleSheets}
                                     testGoogleSheetsConnection={testGoogleSheetsConnection}
                                     onBackupDone={markBackupDone}
+                                    onBack={() => { setActiveTab('dashboard'); scrollMainTop(); }}
                                     showToast={showToast}
                                 />
                             )}
                         </div>
                     </main>
+
+                    {/* Spodní navigace */}
+                    <nav className="bottom-nav">
+                        {tabs.filter(t => t.id !== 'settings').map(tab => (
+                            <button
+                                key={tab.id}
+                                onClick={() => { setActiveTab(tab.id); scrollMainTop(); }}
+                                className={`bottom-tab ${activeTab === tab.id ? 'active' : ''}`}
+                            >
+                                <span style={{position:'relative', display:'inline-flex'}}>
+                                    <Icon name={tab.icon} size={21} />
+                                    {tab.id === 'dashboard' && alerts.length > 0 && (
+                                        <span className="nav-badge">{alerts.length > 9 ? '9+' : alerts.length}</span>
+                                    )}
+                                </span>
+                                <span>{tab.label}</span>
+                            </button>
+                        ))}
+                    </nav>
 
                     {/* Backup Reminder Modal */}
                     {showBackupReminder && (
@@ -1772,7 +1596,8 @@
         };
 
         // Dashboard Component
-        const Dashboard = ({ orders, fabrics, decorations, basics, openOrder }) => {
+        const Dashboard = ({ orders, fabrics, decorations, basics, openOrder, alerts = [], goTo, logo }) => {
+            const [showAllAlerts, setShowAllAlerts] = useState(false);
             const activeOrders = orders.filter(o => o.status === 'active').sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
             const completedOrders = orders.filter(o => o.status === 'completed').sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
             
@@ -1875,6 +1700,50 @@
 
             return (
                 <div className="fade-in space-y-6">
+                    {/* Záhlaví přehledu: logo, datum, nastavení */}
+                    <div className="flex items-center gap-3">
+                        <img src={logo && logo.startsWith('data:') ? logo : DEFAULT_LOGO} alt="" style={{width:'2.25rem', height:'2.25rem', borderRadius:'50%', objectFit:'cover', flexShrink:0}} />
+                        <div style={{flex:1, minWidth:0}}>
+                            <h2 className="text-xl heading-font" style={{lineHeight:1.15}}>Přehled</h2>
+                            <p className="text-xs text-gray" style={{margin:0}}>{(() => { const t = new Date().toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long' }); return t.charAt(0).toUpperCase() + t.slice(1); })()}</p>
+                        </div>
+                        <button onClick={() => goTo && goTo('settings')} className="icon-btn" aria-label="Nastavení"><Icon name="settings" size={22} color="var(--text-secondary)" /></button>
+                    </div>
+
+                    {/* Upozornění */}
+                    <div className="card flush">
+                        <div className="flex items-center justify-between" style={{padding:'0.75rem 1rem 0.5rem'}}>
+                            <span className="card-label">Upozornění</span>
+                            {alerts.length > 0 && <span className="text-xs text-gray">{alerts.length}</span>}
+                        </div>
+                        {alerts.length === 0 ? (
+                            <div className="list-row" style={{cursor:'default'}}>
+                                <span className="alert-ic" style={{background:'#e8f4ec'}}><Icon name="check" size={15} color="#4a9b62"/></span>
+                                <span className="text-sm text-gray">Vše v pořádku, nic nehoří</span>
+                            </div>
+                        ) : (
+                            <>
+                                {(showAllAlerts ? alerts : alerts.slice(0, 3)).map(a => (
+                                    <div key={a.id} className="list-row" onClick={() => a.orderId ? openOrder(a.orderId) : (goTo && goTo('inventory'))}>
+                                        <span className="alert-ic" style={{background: a.severity === 'danger' ? '#fbe9e9' : '#f7ede2'}}>
+                                            <Icon name={a.kind === 'stock' ? 'package' : a.kind === 'fitting' ? 'scissors' : 'calendar'} size={15} color={a.severity === 'danger' ? '#c05a5a' : '#b7793f'}/>
+                                        </span>
+                                        <div style={{flex:1, minWidth:0}}>
+                                            <p className="truncate" style={{fontSize:'0.875rem', fontWeight:500, margin:0}}>{a.title}</p>
+                                            <p className="text-xs text-gray truncate" style={{margin:0}}>{a.sub}</p>
+                                        </div>
+                                        <Icon name="chevronRight" size={16} color="var(--text-muted)"/>
+                                    </div>
+                                ))}
+                                {alerts.length > 3 && (
+                                    <button onClick={() => setShowAllAlerts(!showAllAlerts)} className="list-row" style={{width:'100%', border:'none', justifyContent:'center', color:'var(--accent)', fontSize:'0.8125rem', fontWeight:500, fontFamily:'inherit'}}>
+                                        {showAllAlerts ? 'Zobrazit méně' : `Zobrazit další (${alerts.length - 3})`}
+                                    </button>
+                                )}
+                            </>
+                        )}
+                    </div>
+
                     {/* Stats Grid */}
                     <div className="grid grid-4">
                         {stats.map((stat, index) => (
@@ -1897,16 +1766,23 @@
                             if (f) items.push({ key: 'f' + o.id + f.id, order: o, date: f.date, time: f.time, kind: 'Zkouška' });
                         });
                         items.sort((a, b) => a.date.localeCompare(b.date));
-                        const upcoming = items.filter(i => daysUntil(i.date) <= 14).slice(0, 8);
+                        // Co už je v Upozornění (odevzdání do 3 dnů, zkouška dnes/zítra), se tu neopakuje
+                        const upcoming = items.filter(i => {
+                            const d = daysUntil(i.date);
+                            if (d > 14) return false;
+                            if (i.kind === 'Odevzdání' && d <= 3) return false;
+                            if (i.kind === 'Zkouška' && d <= 1) return false;
+                            return true;
+                        }).slice(0, 8);
                         const noDeadline = activeOrders.filter(o => !o.deadline).length;
                         return (
                             <div className="card">
                                 <h3 className="font-semibold mb-3 flex items-center gap-2">
                                     <span className="section-icon"><Icon name="calendar" size={14} color="var(--accent)" /></span>
-                                    <span>Nejbližší termíny (14 dní)</span>
+                                    <span>Další termíny (14 dní)</span>
                                 </h3>
                                 {upcoming.length === 0 ? (
-                                    <p className="text-sm text-gray">Žádné termíny ani zkoušky v příštích 14 dnech.</p>
+                                    <p className="text-sm text-gray">Žádné další termíny ani zkoušky v příštích 14 dnech.</p>
                                 ) : (
                                     <div>
                                         {upcoming.map(i => {
@@ -2542,7 +2418,7 @@
             const [editingId, setEditingId] = useState(null);
             // ID nové zakázky se vytvoří při otevření formuláře → autosave vždy aktualizuje stejnou zakázku
             const [draftId, setDraftId] = useState(null);
-            const searchTerm = globalSearch || '';
+            const [searchTerm, setSearchTerm] = useState('');
             const [saveStatus, setSaveStatus] = useState('saved'); // 'saved', 'saving', 'error'
             const [stageFilter, setStageFilter] = useState('all');
             const emptyForm = {
@@ -3274,6 +3150,12 @@
 
                     {/* Active Orders List */}
                     <div>
+                        {orders.some(o => o.status === 'active') && !showForm && (
+                        <div style={{position:'relative', marginBottom:'0.6rem'}}>
+                            <span style={{position:'absolute', left:'0.75rem', top:'50%', transform:'translateY(-50%)', display:'flex'}}><Icon name="search" size={15} color="var(--text-muted)"/></span>
+                            <input className="form-input" style={{paddingLeft:'2.25rem'}} value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Hledat zakázku nebo zákaznici…" />
+                        </div>
+                        )}
                         {(() => {
                             const active = orders.filter(o => o.status === 'active');
                             const q = normalizeText(searchTerm);
@@ -4463,7 +4345,7 @@
 
         // History Component
         const History = ({ orders, setOrders, showToast, globalSearch }) => {
-            const searchTerm = globalSearch || '';
+            const [searchTerm, setSearchTerm] = useState('');
 
             // Historie = jen dokončené zakázky, nejnověji dokončené nahoře
             const filteredOrders = orders.filter(order => {
@@ -4482,6 +4364,12 @@
                 <div className="fade-in space-y-4">
                     <h2 className="text-xl heading-font font-semibold">Historie</h2>
 
+                    {orders.some(o => o.status === 'completed') && (
+                        <div style={{position:'relative', marginBottom:'0.6rem'}}>
+                            <span style={{position:'absolute', left:'0.75rem', top:'50%', transform:'translateY(-50%)', display:'flex'}}><Icon name="search" size={15} color="var(--text-muted)"/></span>
+                            <input className="form-input" style={{paddingLeft:'2.25rem'}} value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Hledat v historii…" />
+                        </div>
+                    )}
                     {filteredOrders.length > 0 && (
                         <p className="text-sm text-gray">{filteredOrders.length} {filteredOrders.length === 1 ? 'dokončená zakázka' : filteredOrders.length < 5 ? 'dokončené zakázky' : 'dokončených zakázek'}</p>
                     )}
@@ -4682,6 +4570,7 @@
             loadFromGoogleSheets,
             testGoogleSheetsConnection,
             onBackupDone,
+            onBack,
             showToast 
         }) => {
             const { fabrics, decorations, orders } = allData;
@@ -4744,7 +4633,10 @@
 
             return (
                 <div className="fade-in space-y-4">
-                    <h2 className="text-xl heading-font font-semibold">Nastavení</h2>
+                    <div className="flex items-center gap-2">
+                        <button onClick={onBack} className="icon-btn" aria-label="Zpět na přehled" style={{marginLeft:'-0.4rem'}}><Icon name="chevronLeft" size={22} color="var(--accent)" /></button>
+                        <h2 className="text-xl heading-font font-semibold">Nastavení</h2>
+                    </div>
 
                     <div className="card">
                         <h3 className="font-semibold mb-3">
