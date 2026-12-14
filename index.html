@@ -575,20 +575,19 @@
             { group: 'Obvody', key: 'sed',       label: 'Boky / zadek (sed)',      hint: 'Přes nejširší místo zadku, vodorovně' },
             { group: 'Obvody', key: 'krk',       label: 'Krk',                     hint: 'Kolem spodní části krku' },
             { group: 'Obvody', key: 'paze',      label: 'Paže',                    hint: 'Nejširší místo nadloktí' },
-            { group: 'Obvody', key: 'zapesti',   label: 'Zápěstí',                 hint: '' },
+            { group: 'Obvody', key: 'zapesti',   label: 'Zápěstí',                 hint: 'Kolem zápěstí, přes kůstku' },
             { group: 'Obvody', key: 'stehno',    label: 'Stehno',                  hint: 'Nejširší místo stehna' },
-            { group: 'Obvody', key: 'trup',      label: 'Obvod trupu',             hint: 'Od ramene přes rozkrok zpět na rameno (pro body a trikoty)' },
             { group: 'Délky',  key: 'vyska',     label: 'Výška postavy',           hint: 'Bez bot' },
-            { group: 'Délky',  key: 'ramena',    label: 'Šíře ramen',              hint: 'Od ramenního kloubu k ramennímu kloubu přes záda' },
-            { group: 'Délky',  key: 'vyskaprsou',label: 'Výška prsou',             hint: 'Od ramene u krku k vrcholu prsu' },
-            { group: 'Délky',  key: 'vzdalprsou',label: 'Vzdálenost prsou',        hint: 'Mezi vrcholy prsou' },
-            { group: 'Délky',  key: 'predek',    label: 'Délka předku',            hint: 'Od ramene u krku přes prsa k pasu' },
-            { group: 'Délky',  key: 'zada',      label: 'Délka zad',               hint: 'Od krčního obratle k pasu' },
             { group: 'Délky',  key: 'rukav',     label: 'Délka rukávu',            hint: 'Od ramene přes loket k zápěstí' },
-            { group: 'Délky',  key: 'paskoleno', label: 'Pas – koleno',            hint: '' },
+            { group: 'Délky',  key: 'paskoleno', label: 'Pas – koleno',            hint: 'Od pasu po boku ke kolenu' },
             { group: 'Délky',  key: 'paszem',    label: 'Pas – zem',               hint: 'Bez bot (u šatů zapsat i výšku podpatku do poznámky)' },
         ];
+        // Postava s očíslovanými místy měření (čísla = pořadí v MEASUREMENTS)
+        const FIGURE_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 640" width="330" height="640"><ellipse cx="150" cy="62" rx="25" ry="32" fill="#f3e4f0" stroke="#c9a3c4" stroke-width="1.5"/><path d="M 106.0 124.0 C 104.5 118.5 97.3 124.0 94.0 127.0 C 90.7 130.0 89.0 135.2 86.0 142.0 C 83.0 148.8 81.7 153.7 76.0 168.0 C 70.3 182.3 59.8 206.0 52.0 228.0 C 44.2 250.0 34.2 285.0 29.0 300.0 C 23.8 315.0 24.2 312.5 21.0 318.0 C 17.8 323.5 12.7 327.7 10.0 333.0 C 7.3 338.3 4.7 345.2 5.0 350.0 C 5.3 354.8 9.2 361.7 12.0 362.0 C 14.8 362.3 18.8 358.5 22.0 352.0 C 25.2 345.5 27.7 331.3 31.0 323.0 C 34.3 314.7 36.2 317.2 42.0 302.0 C 47.8 286.8 58.0 251.7 66.0 232.0 C 74.0 212.3 83.8 196.0 90.0 184.0 C 96.2 172.0 100.3 170.0 103.0 160.0 C 105.7 150.0 107.5 129.5 106.0 124.0 Z" fill="#f3e4f0" stroke="#c9a3c4" stroke-width="1.5"/><path d="M 194.0 124.0 C 195.5 118.5 202.7 124.0 206.0 127.0 C 209.3 130.0 211.0 135.2 214.0 142.0 C 217.0 148.8 218.3 153.7 224.0 168.0 C 229.7 182.3 240.2 206.0 248.0 228.0 C 255.8 250.0 265.8 285.0 271.0 300.0 C 276.2 315.0 275.8 312.5 279.0 318.0 C 282.2 323.5 287.3 327.7 290.0 333.0 C 292.7 338.3 295.3 345.2 295.0 350.0 C 294.7 354.8 290.8 361.7 288.0 362.0 C 285.2 362.3 281.2 358.5 278.0 352.0 C 274.8 345.5 272.3 331.3 269.0 323.0 C 265.7 314.7 263.8 317.2 258.0 302.0 C 252.2 286.8 242.0 251.7 234.0 232.0 C 226.0 212.3 216.2 196.0 210.0 184.0 C 203.8 172.0 199.7 170.0 197.0 160.0 C 194.3 150.0 192.5 129.5 194.0 124.0 Z" fill="#f3e4f0" stroke="#c9a3c4" stroke-width="1.5"/><path d="M 161.0 96.0 C 164.8 98.7 159.2 108.0 162.0 112.0 C 164.8 116.0 172.3 117.8 178.0 120.0 C 183.7 122.2 191.7 122.8 196.0 125.0 C 200.3 127.2 203.7 127.5 204.0 133.0 C 204.3 138.5 198.5 149.2 198.0 158.0 C 197.5 166.8 202.0 177.0 201.0 186.0 C 200.0 195.0 195.2 201.3 192.0 212.0 C 188.8 222.7 181.3 237.7 182.0 250.0 C 182.7 262.3 191.8 274.7 196.0 286.0 C 200.2 297.3 205.5 308.0 207.0 318.0 C 208.5 328.0 206.5 335.3 205.0 346.0 C 203.5 356.7 201.2 365.0 198.0 382.0 C 194.8 399.0 188.8 433.3 186.0 448.0 C 183.2 462.7 181.5 458.0 181.0 470.0 C 180.5 482.0 184.0 503.7 183.0 520.0 C 182.0 536.3 178.0 554.7 175.0 568.0 C 172.0 581.3 166.3 592.0 165.0 600.0 C 163.7 608.0 167.8 611.5 167.0 616.0 C 166.2 620.5 162.2 625.7 160.0 627.0 C 157.8 628.3 154.8 628.5 154.0 624.0 C 153.2 619.5 154.3 610.7 155.0 600.0 C 155.7 589.3 157.0 573.3 158.0 560.0 C 159.0 546.7 161.2 535.0 161.0 520.0 C 160.8 505.0 157.5 485.8 157.0 470.0 C 156.5 454.2 158.3 440.8 158.0 425.0 C 157.7 409.2 156.3 387.5 155.0 375.0 C 153.7 362.5 151.7 350.0 150.0 350.0 C 148.3 350.0 146.3 362.5 145.0 375.0 C 143.7 387.5 142.3 409.2 142.0 425.0 C 141.7 440.8 143.5 454.2 143.0 470.0 C 142.5 485.8 139.2 505.0 139.0 520.0 C 138.8 535.0 141.0 546.7 142.0 560.0 C 143.0 573.3 144.3 589.3 145.0 600.0 C 145.7 610.7 146.8 619.5 146.0 624.0 C 145.2 628.5 142.2 628.3 140.0 627.0 C 137.8 625.7 133.8 620.5 133.0 616.0 C 132.2 611.5 136.3 608.0 135.0 600.0 C 133.7 592.0 128.0 581.3 125.0 568.0 C 122.0 554.7 118.0 536.3 117.0 520.0 C 116.0 503.7 119.5 482.0 119.0 470.0 C 118.5 458.0 116.8 462.7 114.0 448.0 C 111.2 433.3 105.2 399.0 102.0 382.0 C 98.8 365.0 96.5 356.7 95.0 346.0 C 93.5 335.3 91.5 328.0 93.0 318.0 C 94.5 308.0 99.8 297.3 104.0 286.0 C 108.2 274.7 117.3 262.3 118.0 250.0 C 118.7 237.7 111.2 222.7 108.0 212.0 C 104.8 201.3 100.0 195.0 99.0 186.0 C 98.0 177.0 102.5 166.8 102.0 158.0 C 101.5 149.2 95.7 138.5 96.0 133.0 C 96.3 127.5 99.7 127.2 104.0 125.0 C 108.3 122.8 116.3 122.2 122.0 120.0 C 127.7 117.8 135.2 116.0 138.0 112.0 C 140.8 108.0 135.2 98.7 139.0 96.0 C 142.8 93.3 157.2 93.3 161.0 96.0 Z" fill="#f3e4f0" stroke="#c9a3c4" stroke-width="1.5"/><path d="M 96.0 186 Q 150.0 179 204.0 186" fill="none" stroke="#9b4d8a" stroke-width="1.4" stroke-dasharray="3 3" opacity="0.55"/><path d="M 96.0 186 Q 150.0 194 204.0 186" fill="none" stroke="#9b4d8a" stroke-width="2"/><path d="M 105.0 212 Q 150.0 205 195.0 212" fill="none" stroke="#9b4d8a" stroke-width="1.4" stroke-dasharray="3 3" opacity="0.55"/><path d="M 105.0 212 Q 150.0 220 195.0 212" fill="none" stroke="#9b4d8a" stroke-width="2"/><path d="M 115.0 250 Q 150.0 243 185.0 250" fill="none" stroke="#9b4d8a" stroke-width="1.4" stroke-dasharray="3 3" opacity="0.55"/><path d="M 115.0 250 Q 150.0 258 185.0 250" fill="none" stroke="#9b4d8a" stroke-width="2"/><path d="M 101.0 286 Q 150.0 279 199.0 286" fill="none" stroke="#9b4d8a" stroke-width="1.4" stroke-dasharray="3 3" opacity="0.55"/><path d="M 101.0 286 Q 150.0 294 199.0 286" fill="none" stroke="#9b4d8a" stroke-width="2"/><path d="M 90.0 318 Q 150.0 311 210.0 318" fill="none" stroke="#9b4d8a" stroke-width="1.4" stroke-dasharray="3 3" opacity="0.55"/><path d="M 90.0 318 Q 150.0 326 210.0 318" fill="none" stroke="#9b4d8a" stroke-width="2"/><path d="M 135.0 106 Q 150.0 99 165.0 106" fill="none" stroke="#9b4d8a" stroke-width="1.4" stroke-dasharray="3 3" opacity="0.55"/><path d="M 135.0 106 Q 150.0 114 165.0 106" fill="none" stroke="#9b4d8a" stroke-width="2"/><line x1="247.5" y1="183.4" x2="220.5" y2="196.6" stroke="#9b4d8a" stroke-width="2"/><line x1="284.6" y1="313.0" x2="263.4" y2="319.0" stroke="#9b4d8a" stroke-width="2"/><path d="M 98.0 378 Q 122.5 371 147.0 378" fill="none" stroke="#9b4d8a" stroke-width="1.4" stroke-dasharray="3 3" opacity="0.55"/><path d="M 98.0 378 Q 122.5 386 147.0 378" fill="none" stroke="#9b4d8a" stroke-width="2"/><line x1="170" y1="30" x2="314" y2="30" stroke="#9b4d8a" stroke-width="0.8" stroke-dasharray="2 3" opacity="0.6"/><line x1="170" y1="627" x2="314" y2="627" stroke="#9b4d8a" stroke-width="0.8" stroke-dasharray="2 3" opacity="0.6"/><line x1="314" y1="30" x2="314" y2="627" stroke="#9b4d8a" stroke-width="1.6"/><line x1="309" y1="30" x2="319" y2="30" stroke="#9b4d8a" stroke-width="1.6"/><line x1="309" y1="627" x2="319" y2="627" stroke="#9b4d8a" stroke-width="1.6"/><line x1="80.5" y1="122.7" x2="13.5" y2="316.7" stroke="#9b4d8a" stroke-width="1.6"/><line x1="182" y1="250" x2="236" y2="250" stroke="#9b4d8a" stroke-width="0.8" stroke-dasharray="2 3" opacity="0.6"/><line x1="220" y1="250" x2="220" y2="470" stroke="#9b4d8a" stroke-width="1.6"/><line x1="215" y1="250" x2="225" y2="250" stroke="#9b4d8a" stroke-width="1.6"/><line x1="215" y1="470" x2="225" y2="470" stroke="#9b4d8a" stroke-width="1.6"/><line x1="181" y1="470" x2="226" y2="470" stroke="#9b4d8a" stroke-width="0.8" stroke-dasharray="2 3" opacity="0.6"/><line x1="238" y1="250" x2="238" y2="627" stroke="#9b4d8a" stroke-width="1.6"/><line x1="233" y1="250" x2="243" y2="250" stroke="#9b4d8a" stroke-width="1.6"/><line x1="233" y1="627" x2="243" y2="627" stroke="#9b4d8a" stroke-width="1.6"/><g><circle cx="150.0" cy="186.0" r="9.5" fill="#fff" stroke="#9b4d8a" stroke-width="1.6"/><text x="150.0" y="189.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#9b4d8a">1</text></g><g><circle cx="150.0" cy="212.0" r="9.5" fill="#fff" stroke="#9b4d8a" stroke-width="1.6"/><text x="150.0" y="215.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#9b4d8a">2</text></g><g><circle cx="150.0" cy="250.0" r="9.5" fill="#fff" stroke="#9b4d8a" stroke-width="1.6"/><text x="150.0" y="253.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#9b4d8a">3</text></g><g><circle cx="150.0" cy="286.0" r="9.5" fill="#fff" stroke="#9b4d8a" stroke-width="1.6"/><text x="150.0" y="289.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#9b4d8a">4</text></g><g><circle cx="150.0" cy="318.0" r="9.5" fill="#fff" stroke="#9b4d8a" stroke-width="1.6"/><text x="150.0" y="321.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#9b4d8a">5</text></g><g><circle cx="180.0" cy="100.0" r="9.5" fill="#fff" stroke="#9b4d8a" stroke-width="1.6"/><text x="180.0" y="103.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#9b4d8a">6</text></g><g><circle cx="258.0" cy="182.0" r="9.5" fill="#fff" stroke="#9b4d8a" stroke-width="1.6"/><text x="258.0" y="185.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#9b4d8a">7</text></g><g><circle cx="296.0" cy="312.0" r="9.5" fill="#fff" stroke="#9b4d8a" stroke-width="1.6"/><text x="296.0" y="315.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#9b4d8a">8</text></g><g><circle cx="123.0" cy="378.0" r="9.5" fill="#fff" stroke="#9b4d8a" stroke-width="1.6"/><text x="123.0" y="381.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#9b4d8a">9</text></g><g><circle cx="314.0" cy="200.0" r="9.5" fill="#fff" stroke="#9b4d8a" stroke-width="1.6"/><text x="314.0" y="203.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#9b4d8a">10</text></g><g><circle cx="45.0" cy="219.7" r="9.5" fill="#fff" stroke="#9b4d8a" stroke-width="1.6"/><text x="45.0" y="223.3" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#9b4d8a">11</text></g><g><circle cx="220.0" cy="400.0" r="9.5" fill="#fff" stroke="#9b4d8a" stroke-width="1.6"/><text x="220.0" y="403.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#9b4d8a">12</text></g><g><circle cx="238.0" cy="540.0" r="9.5" fill="#fff" stroke="#9b4d8a" stroke-width="1.6"/><text x="238.0" y="543.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#9b4d8a">13</text></g></svg>';
+        const figureDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(FIGURE_SVG);
+
         const normalizeText = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
+        const measNum = (key) => MEASUREMENTS.findIndex(m => m.key === key) + 1;
         const findCustomer = (customers, name) => {
             const n = normalizeText(name);
             if (!n) return null;
@@ -3764,13 +3763,7 @@
             paze: ['paze', 'obvodpaze', 'nadlokti', 'biceps'],
             zapesti: ['zapesti', 'obvodzapesti', 'wrist'],
             stehno: ['stehno', 'obvodstehna', 'thigh'],
-            trup: ['obvodtrupu', 'trup', 'girth', 'torso'],
             vyska: ['vyska', 'vyskapostavy', 'height'],
-            ramena: ['ramena', 'sireramen', 'sirkaramen', 'shoulders'],
-            vyskaprsou: ['vyskaprsou'],
-            vzdalprsou: ['vzdalenostprsou', 'vzdalprsou'],
-            predek: ['delkapredku', 'predek'],
-            zada: ['delkazad', 'zada'],
             rukav: ['delkarukavu', 'rukav'],
             paskoleno: ['paskoleno', 'delkapaskoleno'],
             paszem: ['paszem', 'delkapaszem'],
@@ -3783,7 +3776,7 @@
             notes: ['poznamka', 'poznamky', 'note', 'notes'],
         };
         const matchMeasurementKey = (label) => {
-            const n = normalizeText(String(label || '').replace(/\(.*?cm.*?\)/gi, '').replace(/\bcm\b/gi, ''));
+            const n = normalizeText(String(label || '').replace(/^\s*\d+\s*[.)]\s*/, '').replace(/\(.*?cm.*?\)/gi, '').replace(/\bcm\b/gi, ''));
             if (!n) return null;
             const byLabel = MEASUREMENTS.find(m => normalizeText(m.label) === n || m.key === n);
             if (byLabel) return byLabel.key;
@@ -3869,7 +3862,7 @@
             const m = customer?.measurements || {};
             const aoa = [
                 ['Míry pro ateliér VIKA'],
-                ['Vyplňte prosím hodnoty v centimetrech do sloupce B. Měřte ideálně ve spodním prádle nebo trikotu, metr přiložte rovně, ne příliš utaženě.'],
+                ['Vyplňte prosím hodnoty v centimetrech do sloupce B.'],
                 [],
                 ['Jméno a příjmení', customer?.name || '', '', 'name'],
                 ['Telefon', customer?.phone || '', '', 'phone'],
@@ -3881,7 +3874,7 @@
             let lastGroup = null;
             MEASUREMENTS.forEach(meas => {
                 if (meas.group !== lastGroup) { aoa.push([meas.group.toUpperCase()]); lastGroup = meas.group; }
-                aoa.push([meas.label, m[meas.key] ?? '', meas.hint, meas.key]);
+                aoa.push([`${measNum(meas.key)}. ${meas.label}`, m[meas.key] ?? '', meas.hint, meas.key]);
             });
             aoa.push([]);
             aoa.push(['Poznámka', customer?.notes || '', 'Např. výška podpatku, na co si dát pozor…', 'notes']);
@@ -3891,6 +3884,122 @@
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'Míry');
             return wb;
+        };
+
+        // Knihovna ExcelJS (umí vložit obrázek do Excelu) – načte se až při stahování šablony
+        let excelJsPromise = null;
+        const loadExcelJS = () => {
+            if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
+            if (!excelJsPromise) {
+                excelJsPromise = new Promise((resolve, reject) => {
+                    const s = document.createElement('script');
+                    s.src = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+                    s.onload = () => resolve(window.ExcelJS);
+                    s.onerror = () => { excelJsPromise = null; reject(new Error('Nepodařilo se načíst knihovnu pro Excel (jste online?)')); };
+                    document.head.appendChild(s);
+                });
+            }
+            return excelJsPromise;
+        };
+
+        // Postava jako PNG (base64) pro vložení do Excelu
+        const figurePngBase64 = () => new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => {
+                const scale = 2;
+                const c = document.createElement('canvas');
+                c.width = 330 * scale; c.height = 640 * scale;
+                const ctx = c.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, c.width, c.height);
+                ctx.drawImage(img, 0, 0, c.width, c.height);
+                resolve(c.toDataURL('image/png').split(',')[1]);
+            };
+            img.onerror = () => reject(new Error('Obrázek postavy se nepodařilo vykreslit'));
+            img.src = figureDataUrl;
+        });
+
+        // Hezká šablona s obrázkem (ExcelJS). Struktura řádků je stejná jako u jednoduché šablony → import ji přečte.
+        const buildTemplateXlsxWithFigure = async (customer) => {
+            const ExcelJS = await loadExcelJS();
+            const png = await figurePngBase64();
+            const m = customer?.measurements || {};
+            const ACC = 'FF9B4D8A', PALE = 'FFF5E6F2', INPUT = 'FFFFFBEA', GREY = 'FF7A5A74';
+            const wb = new ExcelJS.Workbook();
+            wb.creator = 'Ateliér VIKA';
+            const ws = wb.addWorksheet('Míry', { views: [{ showGridLines: false }], pageSetup: { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 1 } });
+            ws.columns = [{ width: 26 }, { width: 15 }, { width: 46 }, { width: 8, hidden: true }, { width: 3 }, { width: 13 }, { width: 13 }, { width: 13 }];
+            const thin = { style: 'thin', color: { argb: 'FFE3CCE0' } };
+            const box = { top: thin, left: thin, bottom: thin, right: thin };
+
+            const add = (vals) => ws.addRow(vals);
+            const r1 = add(['Míry pro ateliér VIKA']);
+            r1.font = { name: 'Calibri', size: 18, bold: true, color: { argb: ACC } }; r1.height = 30;
+            const r2 = add(['Vyplňte prosím hodnoty v centimetrech do sloupce B.']);
+            r2.font = { italic: true, color: { argb: GREY } };
+            add([]);
+            const field = (label, value, code) => {
+                const r = add([label, value || '', '', code]);
+                ws.mergeCells(`B${r.number}:C${r.number}`);
+                r.getCell(1).font = { bold: true };
+                r.getCell(2).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: INPUT } };
+                r.getCell(2).border = box;
+                r.height = 20;
+            };
+            field('Jméno a příjmení', customer?.name, 'name');
+            field('Telefon', customer?.phone, 'phone');
+            field('E-mail', customer?.email, 'email');
+            field('Datum měření', customer?.measuredAt ? formatDate(customer.measuredAt) : '', 'measuredAt');
+            add([]);
+            const h = add(['Míra', 'Hodnota (cm)', 'Jak měřit', 'kód']);
+            h.eachCell((c, i) => { if (i <= 3) { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: ACC } }; c.alignment = { vertical: 'middle' }; } });
+            h.height = 20;
+            let lastGroup = null;
+            MEASUREMENTS.forEach(meas => {
+                if (meas.group !== lastGroup) {
+                    const g = add([meas.group.toUpperCase()]);
+                    g.font = { bold: true, size: 9, color: { argb: ACC } };
+                    g.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: PALE } };
+                    g.getCell(2).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: PALE } };
+                    g.getCell(3).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: PALE } };
+                    lastGroup = meas.group;
+                }
+                const r = add([`${measNum(meas.key)}. ${meas.label}`, m[meas.key] ?? null, meas.hint, meas.key]);
+                r.getCell(2).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: INPUT } };
+                r.getCell(2).border = box;
+                r.getCell(2).alignment = { horizontal: 'center' };
+                r.getCell(2).numFmt = '0.0';
+                r.getCell(3).font = { size: 9, color: { argb: GREY } };
+                r.getCell(3).alignment = { wrapText: true, vertical: 'middle' };
+                r.height = 22;
+            });
+            add([]);
+            // Okno pro poznámky – velké sloučené pole
+            const nh = add(['Poznámky', '', '', '']);
+            nh.getCell(1).font = { bold: true, color: { argb: ACC } };
+            const notesRow = add(['', customer?.notes || '', '', 'notes']);
+            const first = notesRow.number, last = first + 5;
+            for (let i = first + 1; i <= last; i++) add([]);
+            ws.mergeCells(`A${first}:A${last}`);
+            ws.getCell(`A${first}`).value = 'Např. výška podpatku, na co si dát pozor, přání ke střihu…';
+            ws.getCell(`A${first}`).font = { size: 9, italic: true, color: { argb: GREY } };
+            ws.getCell(`A${first}`).alignment = { wrapText: true, vertical: 'top' };
+            ws.mergeCells(`B${first}:C${last}`);
+            const nc = ws.getCell(`B${first}`);
+            nc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: INPUT } };
+            nc.border = box;
+            nc.alignment = { wrapText: true, vertical: 'top' };
+            for (let i = first; i <= last; i++) ws.getRow(i).height = 18;
+
+            // Obrázek postavy vpravo vedle tabulky
+            const imgId = wb.addImage({ base64: png, extension: 'png' });
+            ws.addImage(imgId, { tl: { col: 5, row: 2 }, ext: { width: 250, height: 485 } });
+            const cap = ws.getCell('F1');
+            cap.value = 'Kde měřit – čísla odpovídají řádkům tabulky';
+            cap.font = { size: 9, italic: true, color: { argb: GREY } };
+
+            const buf = await wb.xlsx.writeBuffer();
+            return new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
         };
 
         const measurementsToText = (c) => {
@@ -3990,10 +4099,16 @@
             const downloadTemplate = async (customer) => {
                 try {
                     setBusy(true);
-                    const XLSX = await loadXLSX();
-                    const wb = buildTemplateWorkbook(XLSX, customer);
-                    const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-                    const blob = new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                    let blob;
+                    try {
+                        blob = await buildTemplateXlsxWithFigure(customer);
+                    } catch (err) {
+                        // Záloha: jednoduchá šablona bez obrázku
+                        console.error(err);
+                        const XLSX = await loadXLSX();
+                        const out = XLSX.write(buildTemplateWorkbook(XLSX, customer), { bookType: 'xlsx', type: 'array' });
+                        blob = new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                    }
                     const fname = customer ? `miry-${customer.name.replace(/[^\p{L}\p{N}]+/gu, '-')}.xlsx` : 'miry-sablona.xlsx';
                     await saveFile(blob, fname);
                 } catch (e) {
@@ -4101,6 +4216,16 @@
                                 <input className="form-input" type="date" value={editing.measuredAt || ''} onChange={(e) => setEditing({ ...editing, measuredAt: e.target.value })} />
                             </div>
                         </div>
+                        <div className="card">
+                            <details open={!editing.id}>
+                                <summary className="font-semibold" style={{cursor:'pointer', display:'flex', alignItems:'center', gap:'0.5rem'}}>
+                                    <span className="section-icon"><Icon name="ruler" size={14} color="var(--accent)" /></span>
+                                    <span>Kde měřit</span>
+                                </summary>
+                                <img src={figureDataUrl} alt="Postava s místy měření" style={{display:'block', width:'100%', maxWidth:'300px', margin:'0.75rem auto 0'}} />
+                                <p className="text-xs text-gray mt-2" style={{textAlign:'center'}}>Čísla odpovídají mírám níže. Měřte ve spodním prádle nebo trikotu, metr rovně a ne utaženě.</p>
+                            </details>
+                        </div>
                         {groups.map(g => (
                             <div key={g} className="card">
                                 <h3 className="font-semibold mb-3 flex items-center gap-2">
@@ -4110,7 +4235,7 @@
                                 <div className="grid grid-2" style={{gap:'0.75rem'}}>
                                     {MEASUREMENTS.filter(m => m.group === g).map(m => (
                                         <div key={m.key} className="form-group">
-                                            <label className="form-label" title={m.hint}>{m.label}</label>
+                                            <label className="form-label" title={m.hint}>{measNum(m.key)}. {m.label}</label>
                                             <input
                                                 className="form-input"
                                                 type="text"
@@ -4213,7 +4338,7 @@
                                                             <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:'0.35rem 1rem'}}>
                                                                 {MEASUREMENTS.filter(m => c.measurements?.[m.key] != null).map(m => (
                                                                     <div key={m.key} className="flex justify-between text-sm" style={{borderBottom:'1px dashed var(--border)', padding:'0.15rem 0'}}>
-                                                                        <span className="text-gray" style={{fontSize:'0.78rem'}}>{m.label}</span>
+                                                                        <span className="text-gray" style={{fontSize:'0.78rem'}}>{measNum(m.key)}. {m.label}</span>
                                                                         <span style={{fontWeight:600, fontSize:'0.85rem'}}>{String(c.measurements[m.key]).replace('.', ',')}</span>
                                                                     </div>
                                                                 ))}
